@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>América: Colonização, Povos e Tensões</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        h1, h2, h3, h4, h5, .font-display { font-family: 'Poppins', sans-serif; }
+        
+        /* Custom Scrollbar for a modern look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container { height: 280px; }
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Fun Animations */
+        .float-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; }
+        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0.8); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        
+        .bg-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="antialiased scroll-smooth flex flex-col md:flex-row min-h-screen bg-pattern">
+
+    <!-- Sidebar Navigation -->
+    <nav class="w-full md:w-72 bg-slate-900 text-slate-300 md:fixed md:h-screen overflow-y-auto flex-shrink-0 z-50 shadow-2xl">
+        <div class="p-8 bg-gradient-to-br from-indigo-900 to-slate-900">
+            <div class="inline-block p-3 bg-indigo-500 rounded-2xl mb-4 shadow-lg shadow-indigo-500/50">
+                <span class="text-3xl">🌎</span>
+            </div>
+            <h1 class="text-3xl font-display font-bold text-white leading-tight">Vozes da<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500">América</span></h1>
+            <p class="text-sm text-indigo-300 mt-2 font-medium tracking-wide uppercase">Painel Interativo 8º Ano</p>
+        </div>
+        <ul class="flex md:flex-col overflow-x-auto md:overflow-visible p-4 gap-2">
+            <li><a href="#intro" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap active rounded-lg hover:text-white">🚀 Introdução</a></li>
+            <li><a href="#pre-colombianos" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white">⛰️ O Continente Plural</a></li>
+            <li><a href="#colonizacao" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white">⚔️ Invasão & Disputa</a></li>
+            <li><a href="#diaspora" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white">🚢 Diáspora Africana</a></li>
+            <li><a href="#desigualdades" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white">📊 Reflexos no Presente</a></li>
+            <li><a href="#resistencia" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white">✊🏿 Luta & Resistência</a></li>
+            <li><a href="#quiz" class="nav-link block px-4 py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white mt-4 border border-indigo-500/30">🎮 Desafio: O Quiz!</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-72 p-6 md:p-12 lg:p-16 max-w-6xl mx-auto">
+        
+        <!-- 1. Intro -->
+        <section id="intro" class="mb-32 pt-10 fade-in" style="animation-delay: 0.1s;">
+            <div class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm mb-6 uppercase tracking-wider">Módulo de História</div>
+            <h2 class="text-5xl md:text-6xl font-display font-extrabold text-slate-800 mb-6 leading-tight">
+                A construção de um continente: <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">Muito além do "descobrimento"</span>
+            </h2>
+            
+            <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-orange-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
+                <div class="absolute top-0 right-32 w-32 h-32 bg-pink-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
+                
+                <p class="text-xl text-slate-700 mb-6 font-medium relative z-10">
+                    Bem-vindo à nossa máquina do tempo interativa! 🕰️ 
+                </p>
+                <p class="text-lg text-slate-600 relative z-10 leading-relaxed">
+                    Esqueça a ideia de que a América era um continente "vazio". Antes da chegada dos europeus, essas terras já pulsavam com impérios grandiosos e milhares de culturas diferentes. <br><br>
+                    Navegue pelas seções para descobrir como as invasões, a escravidão e as lutas do passado formaram as <span class="bg-yellow-200 text-yellow-900 px-2 py-0.5 rounded font-bold">tensões e desigualdades</span> que vivemos hoje. Explore, clique nos cards e prepare-se para o Quiz final!
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. Pré-Colombianos -->
+        <section id="pre-colombianos" class="mb-32 scroll-mt-24 fade-in">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-xl bg-orange-500 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-orange-500/40">1</div>
+                <h3 class="text-4xl font-display font-bold text-slate-800">O Continente Plural</h3>
+            </div>
+            
+            <p class="text-slate-600 text-xl mb-10 bg-white p-4 rounded-xl border-l-4 border-orange-500 shadow-sm">
+                Clique nos cards abaixo para revelar os segredos das grandes civilizações pré-colombianas! 👇
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card Asteca -->
+                <div class="group bg-white rounded-3xl shadow-lg border-2 border-transparent hover:border-orange-400 float-hover transition-all duration-300 cursor-pointer overflow-hidden" onclick="toggleDetails('detalhe-asteca', 'btn-asteca')">
+                    <div class="h-32 bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center relative">
+                        <span class="text-7xl absolute -bottom-6 group-hover:scale-110 transition-transform">🦅</span>
+                    </div>
+                    <div class="p-8 pt-10 text-center">
+                        <h4 class="text-2xl font-display font-bold text-slate-800 mb-2">Astecas</h4>
+                        <p class="text-slate-500 font-medium mb-4">Atual México</p>
+                        <button id="btn-asteca" class="bg-slate-100 text-slate-700 hover:bg-orange-500 hover:text-white px-6 py-2 rounded-full font-bold transition-colors w-full">Explorar</button>
+                        
+                        <div id="detalhe-asteca" class="hidden mt-6 text-left text-slate-600 bg-orange-50 p-4 rounded-xl border border-orange-100 pop-in">
+                            A capital, <strong>Tenochtitlán</strong>, chegou a abrigar mais de 300 mil habitantes! Eles criaram as <em>chinampas</em> (jardins flutuantes) para plantar em cima de lagos.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Maia -->
+                <div class="group bg-white rounded-3xl shadow-lg border-2 border-transparent hover:border-emerald-400 float-hover transition-all duration-300 cursor-pointer overflow-hidden" onclick="toggleDetails('detalhe-maia', 'btn-maia')">
+                    <div class="h-32 bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center relative">
+                        <span class="text-7xl absolute -bottom-6 group-hover:scale-110 transition-transform">🏛️</span>
+                    </div>
+                    <div class="p-8 pt-10 text-center">
+                        <h4 class="text-2xl font-display font-bold text-slate-800 mb-2">Maias</h4>
+                        <p class="text-slate-500 font-medium mb-4">América Central</p>
+                        <button id="btn-maia" class="bg-slate-100 text-slate-700 hover:bg-emerald-500 hover:text-white px-6 py-2 rounded-full font-bold transition-colors w-full">Explorar</button>
+                        
+                        <div id="detalhe-maia" class="hidden mt-6 text-left text-slate-600 bg-emerald-50 p-4 rounded-xl border border-emerald-100 pop-in">
+                            Gênios da matemática e da astronomia! Criaram um sistema de escrita super complexo e construíram pirâmides monumentais que funcionavam como calendários gigantes.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Inca -->
+                <div class="group bg-white rounded-3xl shadow-lg border-2 border-transparent hover:border-indigo-400 float-hover transition-all duration-300 cursor-pointer overflow-hidden" onclick="toggleDetails('detalhe-inca', 'btn-inca')">
+                    <div class="h-32 bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center relative">
+                        <span class="text-7xl absolute -bottom-6 group-hover:scale-110 transition-transform">⛰️</span>
+                    </div>
+                    <div class="p-8 pt-10 text-center">
+                        <h4 class="text-2xl font-display font-bold text-slate-800 mb-2">Incas</h4>
+                        <p class="text-slate-500 font-medium mb-4">Cordilheira dos Andes</p>
+                        <button id="btn-inca" class="bg-slate-100 text-slate-700 hover:bg-indigo-500 hover:text-white px-6 py-2 rounded-full font-bold transition-colors w-full">Explorar</button>
+                        
+                        <div id="detalhe-inca" class="hidden mt-6 text-left text-slate-600 bg-indigo-50 p-4 rounded-xl border border-indigo-100 pop-in">
+                            Especialistas em viver nas alturas! Construíram cidades impressionantes como Machu Picchu e plantavam batata e milho em degraus esculpidos nas montanhas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Curiosidade Box -->
+            <div class="mt-10 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl p-1 shadow-lg transform -rotate-1 hover:rotate-0 transition-transform">
+                <div class="bg-white rounded-xl p-6 flex flex-col md:flex-row items-center gap-6">
+                    <div class="text-6xl animate-bounce">🤔</div>
+                    <div>
+                        <h4 class="text-xl font-display font-bold text-slate-800 mb-2">Você Sabia?</h4>
+                        <p class="text-slate-700">Existiam milhares de outras comunidades além desses três impérios! Do Alasca à Patagônia, povos como os <strong>Inuítes, Iroqueses, Tupis, Guaranis e Araucanos</strong> tinham modos de vida incríveis, desde a caça no gelo até redes complexas de agricultura na floresta.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Colonização -->
+        <section id="colonizacao" class="mb-32 scroll-mt-24 fade-in">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-xl bg-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-purple-600/40">2</div>
+                <h3 class="text-4xl font-display font-bold text-slate-800">Invasão & Disputa</h3>
+            </div>
+            
+            <p class="text-slate-600 text-xl mb-10">
+                Entre os séculos XV e XVII, os europeus chegaram focados em riquezas. O continente virou um "tabuleiro" dividido entre potências, causando um impacto devastador aos nativos.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Exploração -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-md relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 text-9xl opacity-5">⛏️</div>
+                    <div class="inline-block px-4 py-2 bg-rose-100 text-rose-700 font-bold rounded-full mb-6">Modelo de Exploração</div>
+                    <h4 class="text-2xl font-display font-bold text-slate-800 mb-4">América Latina <br><span class="text-lg text-slate-500 font-normal">(Espanhóis e Portugueses)</span></h4>
+                    <p class="text-slate-600 mb-6">O objetivo era claro: tirar o máximo de riqueza o mais rápido possível (ouro, prata e açúcar).</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-rose-500 mt-1">💥</span>
+                            <p class="text-sm text-slate-700"><strong>Guerras e Doenças:</strong> Espanhóis dizimaram Incas e Astecas. Doenças europeias causaram mortes em massa.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="text-rose-500 mt-1">⛓️</span>
+                            <p class="text-sm text-slate-700"><strong>Mão de Obra:</strong> Baseada na escravização brutal de indígenas e, mais tarde, de milhões de africanos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Povoamento -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-md relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 text-9xl opacity-5">🏘️</div>
+                    <div class="inline-block px-4 py-2 bg-blue-100 text-blue-700 font-bold rounded-full mb-6">Modelo de Povoamento</div>
+                    <h4 class="text-2xl font-display font-bold text-slate-800 mb-4">América do Norte <br><span class="text-lg text-slate-500 font-normal">(Ingleses e Franceses)</span></h4>
+                    <p class="text-slate-600 mb-6">Em algumas áreas (EUA e Canadá), o foco inicial foi fixar residência, mas isso não significou paz.</p>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-4">
+                        <h5 class="font-bold text-blue-900 flex items-center gap-2 mb-2"><span class="text-xl">🐎</span> Marcha para o Oeste</h5>
+                        <p class="text-sm text-blue-800">Nos EUA, a expansão do território para o oeste resultou na invasão de terras e no massacre de diversos povos nativos, como os <strong>Sioux</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Diáspora -->
+        <section id="diaspora" class="mb-32 scroll-mt-24 fade-in">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-xl bg-pink-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-pink-600/40">3</div>
+                <h3 class="text-4xl font-display font-bold text-slate-800">A Diáspora Africana</h3>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
+                <!-- Deco circles -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-pink-600 rounded-full mix-blend-screen filter blur-[100px] opacity-50"></div>
+                
+                <div class="flex flex-col lg:flex-row gap-12 items-center relative z-10">
+                    <div class="w-full lg:w-1/2">
+                        <h4 class="text-xl text-pink-400 font-bold mb-2 uppercase tracking-wide">Um trauma histórico</h4>
+                        <div class="text-6xl md:text-8xl font-display font-extrabold text-white mb-4 drop-shadow-lg">12 Milhões</div>
+                        <p class="text-xl text-slate-300 font-medium mb-8">
+                            Essa é a estimativa de pessoas retiradas à força da África para trabalhar como escravizadas na América (Séc. XVI ao XIX).
+                        </p>
+                        
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                            <h5 class="text-xl font-bold text-white mb-2 flex items-center gap-2"><span>🇧🇷</span> O Papel do Brasil</h5>
+                            <p class="text-slate-300">
+                                O Brasil foi o <span class="text-pink-400 font-bold">maior destino mundial</span>, recebendo cerca de <strong>6,6 milhões</strong> de africanos, principalmente para o trabalho nas cruéis lavouras de cana-de-açúcar.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full lg:w-1/2 bg-white/5 p-6 rounded-3xl border border-white/10">
+                        <h5 class="text-center font-bold text-slate-200 mb-4">Destino dos Escravizados na América</h5>
+                        <div class="chart-container">
+                            <canvas id="diasporaChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-center">
+                <div class="bg-white px-8 py-4 rounded-full shadow-md border border-slate-200 inline-flex items-center gap-4 text-slate-700">
+                    <span class="text-2xl">🥁</span>
+                    <p>A união forçada de culturas gerou o <strong>Sincretismo</strong> (mistura de religiões, músicas e costumes), uma poderosa forma de resistência!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Desigualdades -->
+        <section id="desigualdades" class="mb-32 scroll-mt-24 fade-in">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-teal-500/40">4</div>
+                <h3 class="text-4xl font-display font-bold text-slate-800">Reflexos: O Racismo Estrutural</h3>
+            </div>
+            
+            <p class="text-slate-600 text-xl mb-6">
+                A colonização acabou, mas suas marcas não. O passado colonial construiu o que chamamos de <strong class="text-teal-700">Racismo Estrutural</strong>.
+            </p>
+
+            <div class="bg-teal-50 border-l-8 border-teal-500 p-6 rounded-r-2xl mb-12 shadow-sm text-slate-700">
+                <h4 class="font-display font-bold text-xl mb-2 text-teal-900">O mito da Meritocracia 🚫</h4>
+                <p>Muitos dizem que o sucesso só depende de "esforço". Mas como falar de esforço igual se a história negou terras, educação e liberdade para as populações negra e indígena por séculos? Os gráficos do IBGE abaixo provam que as oportunidades e os salários <strong>ainda</strong> são divididos pela cor da pele.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl hover:shadow-2xl transition-shadow">
+                    <h4 class="font-display font-bold text-slate-800 text-center mb-6">Desemprego por Cor/Raça (%)</h4>
+                    <div class="chart-container">
+                        <canvas id="unemploymentChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl hover:shadow-2xl transition-shadow">
+                    <h4 class="font-display font-bold text-slate-800 text-center mb-6">Salário Médio por Cor/Raça (R$)</h4>
+                    <div class="chart-container">
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <p class="text-xs text-center text-slate-500 mt-4 uppercase tracking-widest font-bold">Fonte: IBGE (Dados Históricos e Projeções)</p>
+        </section>
+
+        <!-- 6. Resistência -->
+        <section id="resistencia" class="mb-32 scroll-mt-24 fade-in">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 rounded-xl bg-yellow-500 flex items-center justify-center text-slate-900 text-2xl font-bold shadow-lg shadow-yellow-500/40">5</div>
+                <h3 class="text-4xl font-display font-bold text-slate-800">Luta & Resistência</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="group bg-slate-900 text-white p-8 rounded-3xl shadow-xl float-hover transition-all duration-300">
+                    <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center text-4xl mb-6">✊🏿</div>
+                    <h4 class="text-2xl font-display font-bold mb-4 text-yellow-400">Movimentos nas Ruas</h4>
+                    <p class="text-slate-300 leading-relaxed">
+                        A luta não para! Movimentos como o <strong>Black Lives Matter (Vidas Negras Importam)</strong> nos EUA e a <strong>Marcha das Mulheres Negras e Indígenas</strong> no Brasil cobram equidade, fim da violência policial e justiça para a população negra.
+                    </p>
+                </div>
+
+                <div class="group bg-emerald-800 text-white p-8 rounded-3xl shadow-xl float-hover transition-all duration-300">
+                    <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center text-4xl mb-6">🗺️</div>
+                    <h4 class="text-2xl font-display font-bold mb-4 text-emerald-300">O Direito à Terra</h4>
+                    <p class="text-slate-300 leading-relaxed">
+                        A terra é identidade. No Brasil, a lei garante terras às <strong>comunidades quilombolas</strong>. Países vizinhos, como Colômbia e Peru, também aprovaram leis devolvendo terras ancestrais para populações negras e nativas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. QUIZ GAMIFICADO -->
+        <section id="quiz" class="mb-24 scroll-mt-24 fade-in relative">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 to-purple-800 rounded-[3rem] transform -skew-y-2 z-0 shadow-2xl"></div>
+            
+            <div class="relative z-10 p-8 md:p-12 text-white">
+                <div class="text-center mb-12">
+                    <span class="text-6xl inline-block mb-4 pulse-slow">🎮</span>
+                    <h3 class="text-4xl md:text-5xl font-display font-extrabold text-white mb-4 drop-shadow-md">Boss Level: O Grande Quiz!</h3>
+                    <p class="text-xl text-indigo-100 font-medium">Você prestou atenção? Teste seus conhecimentos agora.</p>
+                </div>
+
+                <div id="quiz-container" class="space-y-8 max-w-4xl mx-auto"></div>
+                
+                <div class="mt-12 max-w-4xl mx-auto bg-white/10 backdrop-blur-lg p-8 rounded-3xl border border-white/20 text-center">
+                    <button id="submit-quiz" class="bg-gradient-to-r from-orange-400 to-pink-500 text-white px-10 py-4 rounded-full font-bold text-xl hover:scale-105 transition-transform shadow-lg shadow-orange-500/50 w-full sm:w-auto">
+                        Verificar Minha Pontuação!
+                    </button>
+                    
+                    <div id="quiz-results" class="mt-8 hidden">
+                        <div class="text-6xl mb-4" id="result-emoji">🏆</div>
+                        <h4 class="text-3xl font-display font-bold mb-2">Você acertou <span id="score-text" class="text-yellow-400 text-5xl mx-2"></span> de 10!</h4>
+                        <p id="result-message" class="text-lg text-indigo-100 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Toggle interaction for Pre-Columbian cards
+        function toggleDetails(detalheId, btnId) {
+            const el = document.getElementById(detalheId);
+            const btn = document.getElementById(btnId);
+            
+            if(el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                btn.textContent = 'Ocultar';
+                btn.classList.replace('bg-slate-100', 'bg-slate-800');
+                btn.classList.replace('text-slate-700', 'text-white');
+            } else {
+                el.classList.add('hidden');
+                btn.textContent = 'Explorar';
+                btn.classList.replace('bg-slate-800', 'bg-slate-100');
+                btn.classList.replace('text-white', 'text-slate-700');
+            }
+        }
+
+        // Active state for navigation based on scroll
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active', 'bg-gradient-to-r', 'from-indigo-600', 'to-purple-600', 'text-white', 'shadow-lg');
+                link.classList.add('text-slate-300');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                    link.classList.remove('text-slate-300');
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- QUIZ DATA & LOGIC ---
+            const questions = [
+                {
+                    q: "1. Antes dos europeus chegarem, a América era...",
+                    options: [
+                        "Vazia, só tinha mato.",
+                        "Dominada apenas pelos Incas.",
+                        "Cheia de milhares de povos e culturas diferentes!",
+                        "Habitada por europeus perdidos."
+                    ],
+                    answer: 2
+                },
+                {
+                    q: "2. Qual desses povos construiu a cidade de Tenochtitlán no atual México?",
+                    options: ["Incas", "Maias", "Astecas", "Tupis"],
+                    answer: 2
+                },
+                {
+                    q: "3. Onde o Império Inca se desenvolveu?",
+                    options: [
+                        "Na floresta Amazônica.",
+                        "Nas montanhas da Cordilheira dos Andes.",
+                        "No deserto do Saara.",
+                        "Na América do Norte."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "4. Qual era o principal objetivo do 'Modelo de Exploração' de Portugal e Espanha?",
+                    options: [
+                        "Fazer amizade com os indígenas.",
+                        "Extrair riquezas como ouro, prata e açúcar rapidamente.",
+                        "Criar grandes universidades.",
+                        "Proteger a natureza local."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "5. O que foi a 'Marcha para o Oeste' nos EUA?",
+                    options: [
+                        "Uma corrida de cavalos famosa.",
+                        "Uma invasão brutal de terras que massacrou indígenas (ex: Sioux).",
+                        "Uma dança tradicional europeia.",
+                        "A viagem dos europeus de volta para casa."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "6. Quantos africanos estima-se que foram trazidos como escravizados para a América?",
+                    options: ["Cerca de 1.000", "Cerca de 1 Milhão", "Cerca de 12 Milhões", "Cerca de 1 Bilhão"],
+                    answer: 2
+                },
+                {
+                    q: "7. Qual país recebeu a MAIOR parte (mais da metade) dos africanos escravizados?",
+                    options: ["Estados Unidos", "Haiti", "Argentina", "Brasil"],
+                    answer: 3
+                },
+                {
+                    q: "8. O que significa 'Sincretismo' no contexto da colonização?",
+                    options: [
+                        "Uma arma usada pelos espanhóis.",
+                        "A mistura de tradições e religiões (africanas, nativas, europeias) como forma de resistência.",
+                        "Um tipo de barco de exploração.",
+                        "O nome de um imperador Asteca."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "9. O Racismo Estrutural significa que:",
+                    options: [
+                        "O racismo acabou quando a escravidão foi abolida.",
+                        "O racismo está nas piadas de uma pessoa só.",
+                        "A sociedade foi construída de um jeito que continua tirando oportunidades de pessoas negras e indígenas.",
+                        "Não existe racismo no Brasil."
+                    ],
+                    answer: 2
+                },
+                {
+                    q: "10. Para que servem leis que garantem terras às 'Comunidades Quilombolas'?",
+                    options: [
+                        "Para construir shoppings.",
+                        "Como uma forma de justiça, reparação histórica e proteção da cultura afro-brasileira.",
+                        "Para expulsá-los do país.",
+                        "Apenas para plantio de soja europeia."
+                    ],
+                    answer: 1
+                }
+            ];
+
+            const quizContainer = document.getElementById('quiz-container');
+            if(quizContainer) {
+                questions.forEach((q, index) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'bg-white/10 backdrop-blur-md p-6 md:p-8 rounded-3xl border border-white/20 shadow-xl';
+                    
+                    let optionsHtml = '';
+                    q.options.forEach((opt, optIndex) => {
+                        optionsHtml += `
+                            <label class="flex items-center space-x-4 mt-4 cursor-pointer p-4 rounded-xl transition-all duration-200 border-2 border-white/10 bg-white/5 hover:bg-white/20 w-full group">
+                                <div class="relative flex items-center justify-center w-6 h-6">
+                                    <input type="radio" name="q${index}" value="${optIndex}" class="peer appearance-none w-6 h-6 border-2 border-indigo-300 rounded-full checked:bg-orange-400 checked:border-orange-400 transition-all cursor-pointer">
+                                    <div class="absolute w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                                </div>
+                                <span class="text-white text-lg font-medium group-hover:text-orange-200 transition-colors">${opt}</span>
+                                <span class="feedback-icon ml-auto text-2xl opacity-0 transition-opacity"></span>
+                            </label>
+                        `;
+                    });
+
+                    questionDiv.innerHTML = `
+                        <h4 class="font-display font-bold text-white mb-6 text-2xl leading-snug">${q.q}</h4>
+                        <div class="space-y-3 options-container flex flex-col" id="opts-${index}">
+                            ${optionsHtml}
+                        </div>
+                    `;
+                    quizContainer.appendChild(questionDiv);
+                });
+
+                document.getElementById('submit-quiz').addEventListener('click', () => {
+                    let score = 0;
+                    questions.forEach((q, index) => {
+                        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                        const optsContainer = document.getElementById(`opts-${index}`);
+                        const labels = optsContainer.querySelectorAll('label');
+                        
+                        // Reset all
+                        labels.forEach(l => {
+                            l.classList.remove('bg-emerald-500/30', 'border-emerald-400', 'bg-rose-500/30', 'border-rose-400', 'opacity-50');
+                            l.querySelector('.feedback-icon').innerHTML = '';
+                            l.querySelector('.feedback-icon').classList.remove('opacity-100');
+                        });
+
+                        if (selected) {
+                            const val = parseInt(selected.value);
+                            if (val === q.answer) {
+                                score++;
+                                labels[val].classList.add('bg-emerald-500/30', 'border-emerald-400');
+                                labels[val].querySelector('.feedback-icon').innerHTML = '✅';
+                                labels[val].querySelector('.feedback-icon').classList.add('opacity-100', 'pop-in');
+                            } else {
+                                labels[val].classList.add('bg-rose-500/30', 'border-rose-400');
+                                labels[val].querySelector('.feedback-icon').innerHTML = '❌';
+                                labels[val].querySelector('.feedback-icon').classList.add('opacity-100', 'pop-in');
+                                
+                                labels[q.answer].classList.add('bg-emerald-500/30', 'border-emerald-400');
+                                labels[q.answer].querySelector('.feedback-icon').innerHTML = '✅';
+                                labels[q.answer].querySelector('.feedback-icon').classList.add('opacity-100');
+                            }
+                            // Fade out unselected
+                            labels.forEach((l, i) => {
+                                if(i !== val && i !== q.answer) l.classList.add('opacity-50');
+                            });
+                        } else {
+                            labels[q.answer].classList.add('bg-emerald-500/30', 'border-emerald-400');
+                            labels[q.answer].querySelector('.feedback-icon').innerHTML = '👈 A Certa!';
+                            labels[q.answer].querySelector('.feedback-icon').classList.add('opacity-100');
+                        }
+                    });
+
+                    // Update Result Board
+                    const resultDiv = document.getElementById('quiz-results');
+                    document.getElementById('score-text').innerText = score;
+                    
+                    let msg = "";
+                    let emoji = "";
+                    if(score === 10) { msg = "Incrível! Você é um mestre da História Americana! 🤯"; emoji = "👑"; }
+                    else if(score >= 7) { msg = "Muito bem! Você prestou muita atenção na viagem! 🚀"; emoji = "🌟"; }
+                    else if(score >= 4) { msg = "Boa tentativa! Que tal dar mais uma lida nos cards de cima? 📚"; emoji = "👍"; }
+                    else { msg = "Eita! A máquina do tempo deu tilt. Volte e explore o painel novamente! 🛠️"; emoji = "😅"; }
+                    
+                    document.getElementById('result-message').innerText = msg;
+                    document.getElementById('result-emoji').innerText = emoji;
+                    
+                    resultDiv.classList.remove('hidden');
+                    resultDiv.classList.add('pop-in');
+                    
+                    // Confetti effect via CSS animation on button
+                    document.getElementById('submit-quiz').classList.add('animate-pulse');
+                    setTimeout(() => { document.getElementById('submit-quiz').classList.remove('animate-pulse'); }, 1000);
+                });
+            }
+            
+            // --- CHARTS CONFIGURATION ---
+            Chart.defaults.color = '#64748b';
+            Chart.defaults.font.family = 'Nunito';
+            
+            // 1. Diaspora Doughnut
+            const ctxDiaspora = document.getElementById('diasporaChart').getContext('2d');
+            new Chart(ctxDiaspora, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Brasil', 'Caribe', 'EUA', 'Outros'],
+                    datasets: [{
+                        data: [55, 35, 5, 5],
+                        backgroundColor: ['#ec4899', '#8b5cf6', '#3b82f6', '#f43f5e'],
+                        borderColor: '#0f172a',
+                        borderWidth: 4,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 14, weight: 'bold' } } },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { size: 16 },
+                            bodyFont: { size: 14 },
+                            padding: 12,
+                            callbacks: { label: function(c) { return ' ' + c.label + ': ~' + c.raw + '% do total'; } }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            const labelsYears = ['2012', '2014', '2016', '2018', '2020', '2021'];
+            
+            // 2. Unemployment Line Chart
+            const ctxUnemp = document.getElementById('unemploymentChart').getContext('2d');
+            new Chart(ctxUnemp, {
+                type: 'line',
+                data: {
+                    labels: labelsYears,
+                    datasets: [
+                        { label: 'Branca', data: [6, 5.5, 9.5, 10, 11, 11.5], borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', tension: 0.4, borderWidth: 3, pointRadius: 4 },
+                        { label: 'Parda', data: [8.5, 10, 14, 14.5, 15.5, 16.5], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.4, borderWidth: 3, pointRadius: 4 },
+                        { label: 'Preta', data: [9, 10.5, 14.5, 15, 17.5, 16.5], borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.4, borderWidth: 3, pointRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'bottom', labels: { font: { weight: 'bold' } } } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { title: { display: true, text: 'Taxa (%)', font: { weight: 'bold'} }, min: 0, grid: { borderDash: [5, 5] } }
+                    }
+                }
+            });
+
+            // 3. Income Line Chart
+            const ctxInc = document.getElementById('incomeChart').getContext('2d');
+            new Chart(ctxInc, {
+                type: 'line',
+                data: {
+                    labels: labelsYears,
+                    datasets: [
+                        { label: 'Branca', data: [3000, 3100, 3150, 3200, 3100, 3000], borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', tension: 0.4, borderWidth: 3, pointRadius: 4 },
+                        { label: 'Parda', data: [1700, 1800, 1850, 1800, 1850, 1750], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.4, borderWidth: 3, pointRadius: 4 },
+                        { label: 'Preta', data: [1750, 1850, 1800, 1750, 1800, 1700], borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.4, borderWidth: 3, pointRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'bottom', labels: { font: { weight: 'bold' } } } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { title: { display: true, text: 'Reais (R$)', font: { weight: 'bold'} }, min: 0, grid: { borderDash: [5, 5] } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
