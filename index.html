@@ -3,702 +3,820 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geografia da América: Povos, Território e Tensões</title>
+    <title>Sala de Crise: Operação Geopolítica</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Nunito', sans-serif; background-color: #f8fafc; color: #1e293b; }
-        h1, h2, h3, h4, h5, .font-display { font-family: 'Poppins', sans-serif; }
-        
-        /* Custom Scrollbar for desktop */
-        ::-webkit-scrollbar { width: 8px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        :root {
+            --bg-dark: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.85);
+            --cyan-glow: #06b6d4;
+            --red-alert: #ef4444;
+            --text-main: #e2e8f0;
+        }
 
-        /* Hide scrollbar for mobile horizontal nav but keep functionality */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        .chart-container {
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
             position: relative;
+        }
+
+        /* Radar Grid Background */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Radar Sweep Animation */
+        .radar-sweep {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 150vw; height: 150vw;
+            transform: translate(-50%, -50%);
+            background: conic-gradient(from 0deg, transparent 70%, rgba(6, 182, 212, 0.1) 100%);
+            border-radius: 50%;
+            animation: sweep 8s infinite linear;
+            z-index: 0;
+            pointer-events: none;
+        }
+        @keyframes sweep {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .game-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Tactical Panel */
+        .tactical-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: 4px; /* Cantos secos, táticos */
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(6, 182, 212, 0.05);
             width: 100%;
             max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 350px;
-            max-height: 400px;
-        }
-        @media (max-width: 768px) {
-            .chart-container { height: 280px; }
+            padding: 2.5rem;
+            text-align: left;
+            position: relative;
+            transition: all 0.3s ease;
         }
 
-        .nav-link.active {
-            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
-            color: white;
+        .tactical-panel::before, .tactical-panel::after {
+            content: '';
+            position: absolute;
+            width: 20px; height: 20px;
+            border: 2px solid var(--cyan-glow);
+        }
+        .tactical-panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .tactical-panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        /* Input Tático (Nome) */
+        .input-tactical {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--cyan-glow);
+            color: var(--text-main);
+            padding: 1rem 1.5rem;
+            width: 100%;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .input-tactical:focus {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+            background: rgba(0, 0, 0, 0.8);
+        }
+        .input-tactical::placeholder {
+            color: rgba(148, 163, 184, 0.5);
+        }
+        .input-error {
+            border-color: var(--red-alert) !important;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5) !important;
+        }
+
+        /* Botão Tático */
+        .btn-tactical {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--cyan-glow);
             font-weight: 700;
-            border-radius: 0.5rem;
-            transform: scale(1.05);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.2rem 2rem;
+            border: 1px solid var(--cyan-glow);
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
         }
 
-        /* Fun Animations */
-        .float-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
-        .pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; }
-        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0.8); }
-        
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
-        
-        .bg-pattern {
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-            background-size: 20px 20px;
+        .btn-tactical:hover {
+            background: var(--cyan-glow);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px var(--cyan-glow);
         }
+
+        /* Opções de Resposta */
+        .btn-option {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 1rem 1.2rem;
+            text-align: left;
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.15s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            border-radius: 2px;
+        }
+
+        .btn-option:hover {
+            border-color: var(--cyan-glow);
+            background: rgba(6, 182, 212, 0.05);
+            transform: translateX(5px);
+        }
+
+        .letter-box {
+            color: var(--cyan-glow);
+            font-weight: 700;
+            margin-right: 15px;
+            min-width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            background: rgba(0,0,0,0.5);
+        }
+
+        .correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            color: white !important;
+        }
+        .correct .letter-box { color: #10b981; border-color: #10b981; }
+
+        .incorrect {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: white !important;
+        }
+        .incorrect .letter-box { color: #ef4444; border-color: #ef4444; }
+
+        /* HUD - Painel Superior */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 1rem 1.5rem;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-top: 3px solid var(--cyan-glow);
+        }
+
+        .lives-display {
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+        }
+
+        /* Barra de Tempo Tática */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255,255,255,0.1);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--cyan-glow);
+            width: 100%;
+            transition: width 0.1s linear, background-color 0.3s;
+        }
+        .progress-bar.danger { background: var(--red-alert); box-shadow: 0 0 15px var(--red-alert); }
+
+        /* Banners de Nível de Alerta */
+        .phase-banner {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(2, 6, 23, 0.95);
+            border: 2px solid var(--cyan-glow);
+            padding: 4rem;
+            z-index: 100;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 50px rgba(6, 182, 212, 0.3);
+        }
+        .phase-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .phase-banner.alert-yellow { border-color: #eab308; box-shadow: 0 0 50px rgba(234, 179, 8, 0.3); }
+        .phase-banner.alert-red { border-color: var(--red-alert); box-shadow: 0 0 50px rgba(239, 68, 68, 0.3); }
+
+        /* Modal de Resumo/Crise */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        
+        .modal-content {
+            background: var(--bg-dark);
+            padding: 2.5rem;
+            max-width: 90%;
+            width: 650px;
+            border: 1px solid var(--cyan-glow);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 1);
+            text-align: center;
+        }
+
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+        .hidden { display: none !important; }
+
+        /* Rank Table */
+        .ranking-table { border-collapse: collapse; width: 100%; font-size: 1.1rem;}
+        .ranking-table th { border-bottom: 1px solid rgba(6, 182, 212, 0.4); padding: 12px; color: var(--cyan-glow); text-transform: uppercase;}
+        .ranking-table td { padding: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+        .rank-1 { color: #eab308; font-weight: bold; }
     </style>
 </head>
-<body class="antialiased scroll-smooth flex flex-col md:flex-row min-h-screen bg-pattern overflow-x-hidden">
+<body>
 
-    <!-- Navigation (Sticky Top on Mobile, Fixed Sidebar on Desktop) -->
-    <nav class="w-full md:w-72 bg-slate-900 text-slate-300 sticky top-0 md:fixed md:h-screen flex flex-col md:overflow-y-auto flex-shrink-0 z-50 shadow-2xl">
-        <!-- Brand Header (Compact on Mobile) -->
-        <div class="p-4 md:p-8 bg-gradient-to-br from-indigo-900 to-slate-900 flex items-center justify-between md:block">
-            <div class="flex items-center gap-3 md:block">
-                <div class="inline-block p-2 md:p-3 bg-indigo-500 rounded-xl md:rounded-2xl md:mb-4 shadow-lg shadow-indigo-500/50">
-                    <span class="text-2xl md:text-3xl">🌎</span>
+    <div class="radar-sweep"></div>
+
+    <div class="game-container">
+        
+        <!-- Tela Inicial -->
+        <div id="start-screen" class="tactical-panel">
+            <p class="text-sm mb-2 text-cyan-500 font-bold tracking-widest">> ACESSO RESTRITO AO COMANDO CENTRAL</p>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 uppercase">
+                SALA DE CRISE: <span class="text-white">OPERAÇÃO GEOPOLÍTICA</span>
+            </h1>
+            <h2 class="text-xl mb-6 text-gray-400 border-b border-cyan-900/50 pb-4">OBJETIVO: Avaliar EUA e América Latina</h2>
+            
+            <div class="bg-black/50 p-5 border border-cyan-900 mb-6 text-base text-gray-300 space-y-4">
+                <p><strong class="text-cyan-400">[SITUAÇÃO]</strong> Analise a hegemonia global dos EUA, a organização dos Cinturões Agrícolas (Belts) e as tensões na Divisão Internacional do Trabalho (DIT) da América Latina.</p>
+                <p><strong class="text-cyan-400">[OPERAÇÃO]</strong> 24 simulações aleatórias divididas em 3 níveis (Verde, Amarelo e Vermelho).</p>
+                <p><strong class="text-cyan-400">[TEMPO]</strong> Fases Verde e Amarela: <strong>30 Segundos</strong>. Fase Vermelha (crítica): <strong>25 Segundos</strong>.</p>
+                <p><strong class="text-red-500">[DEFESA]</strong> Você possui 5 Escudos (🛡️). Erros ou estouros de tempo quebram sua defesa.</p>
+            </div>
+
+            <!-- Identificação do Aluno -->
+            <input type="text" id="player-name" class="input-tactical" placeholder="INFORME SEU NOME, ESTRATEGISTA..." autocomplete="off" maxlength="15">
+
+            <button id="start-btn" class="btn-tactical">>> AUTORIZAR MISSÃO TÁTICA</button>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div id="game-screen" class="tactical-panel hidden w-full">
+            <div class="hud">
+                <div class="text-left w-1/3">
+                    <p class="text-xs text-cyan-400 font-bold tracking-widest mb-1 blink" id="phase-display">ALERTA VERDE</p>
+                    <p class="text-lg uppercase">DADO <span id="question-number" class="text-white font-bold">1</span>/24</p>
                 </div>
-                <div>
-                    <h1 class="text-xl md:text-3xl font-display font-bold text-white leading-tight">Vozes da<br class="hidden md:block"><span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500 ml-1 md:ml-0">América</span></h1>
+                <div class="text-center w-1/3">
+                    <p class="text-xs text-gray-400 font-bold tracking-widest mb-1">PONTUAÇÃO</p>
+                    <p class="text-3xl font-bold text-white" id="score-display">0</p>
+                </div>
+                <div class="text-right w-1/3">
+                    <p class="text-xs text-red-400 font-bold tracking-widest mb-1">ESCUDOS</p>
+                    <p class="lives-display" id="lives-display">🛡️🛡️🛡️🛡️🛡️</p>
                 </div>
             </div>
-            <p class="hidden md:block text-sm text-indigo-300 mt-2 font-medium tracking-wide uppercase">Painel de Geografia</p>
-        </div>
-        
-        <!-- Links (Horizontal Scroll on Mobile, Vertical on Desktop) -->
-        <ul class="flex md:flex-col overflow-x-auto md:overflow-visible p-2 md:p-4 gap-2 no-scrollbar bg-slate-900 border-b border-slate-800 md:border-0 shadow-inner md:shadow-none">
-            <li><a href="#intro" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap active rounded-lg hover:text-white text-sm md:text-base">🚀 Início</a></li>
-            <li><a href="#pre-colombianos" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white text-sm md:text-base">⛰️ O Espaço Plural</a></li>
-            <li><a href="#colonizacao" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white text-sm md:text-base">⚔️ Território em Disputa</a></li>
-            <li><a href="#diaspora" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white text-sm md:text-base">🚢 Diáspora Africana</a></li>
-            <li><a href="#desigualdades" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white text-sm md:text-base">📊 Espaço de Desigualdade</a></li>
-            <li><a href="#resistencia" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white text-sm md:text-base">✊🏿 Território & Resistência</a></li>
-            <li><a href="#quiz" class="nav-link block px-4 py-2 md:py-3 transition-all duration-300 whitespace-nowrap rounded-lg hover:bg-slate-800 hover:text-white mt-0 md:mt-4 border border-indigo-500/30 text-sm md:text-base">🎮 Quiz!</a></li>
-        </ul>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="flex-1 md:ml-72 p-5 md:p-12 lg:p-16 max-w-6xl mx-auto w-full overflow-x-hidden">
-        
-        <!-- 1. Intro -->
-        <section id="intro" class="mb-24 md:mb-32 pt-6 md:pt-10 fade-in" style="animation-delay: 0.1s;">
-            <div class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs md:text-sm mb-6 uppercase tracking-wider">Módulo de Geografia • 8º Ano</div>
-            <h2 class="text-4xl md:text-6xl font-display font-extrabold text-slate-800 mb-6 leading-tight">
-                A construção do espaço americano: <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">Muito além de um mapa</span>
+            
+            <div class="progress-bar-container">
+                <div id="time-bar" class="progress-bar"></div>
+            </div>
+            
+            <h2 id="question-text" class="text-xl md:text-2xl mb-6 min-h-[90px] text-white font-semibold leading-snug">
+                Carregando dados via satélite...
             </h2>
             
-            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-slate-100 relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-orange-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
-                <div class="absolute top-0 right-32 w-32 h-32 bg-pink-200 rounded-full mix-blend-multiply filter blur-2xl opacity-70"></div>
-                
-                <p class="text-lg md:text-xl text-slate-700 mb-6 font-medium relative z-10">
-                    Bem-vindo à nossa exploração geográfica interativa! 🗺️ 
-                </p>
-                <p class="text-base md:text-lg text-slate-600 relative z-10 leading-relaxed">
-                    A Geografia nos ensina que o espaço não é apenas um palco vazio, mas algo construído pelas relações humanas. Antes da chegada dos europeus, essas terras já pulsavam com impérios grandiosos e uso inteligente do território. <br><br>
-                    Navegue pelas seções para descobrir como as invasões territoriais, a migração forçada (escravidão) e a posse da terra formaram as <span class="bg-yellow-200 text-yellow-900 px-2 py-0.5 rounded font-bold">tensões e desigualdades espaciais</span> que vivemos hoje na América. Explore os dados, clique nos cards e prepare-se para o Quiz final!
-                </p>
+            <div id="options-container" class="flex flex-col gap-3">
+                <!-- Botões dinâmicos -->
             </div>
-        </section>
+        </div>
 
-        <!-- 2. Pré-Colombianos -->
-        <section id="pre-colombianos" class="mb-24 md:mb-32 scroll-mt-32 md:scroll-mt-24 fade-in">
-            <div class="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
-                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-orange-500 flex items-center justify-center text-white text-xl md:text-2xl font-bold shadow-lg shadow-orange-500/40 shrink-0">1</div>
-                <h3 class="text-3xl md:text-4xl font-display font-bold text-slate-800">O Espaço Plural</h3>
+        <!-- Banner de Transição de Fase -->
+        <div id="phase-banner" class="phase-banner">
+            <p class="text-cyan-500 text-sm font-bold tracking-widest mb-2">> MUDANÇA DE STATUS DA OPERAÇÃO</p>
+            <h2 class="text-5xl font-bold mb-3 text-white uppercase" id="banner-title">ALERTA AMARELO</h2>
+            <p class="text-xl text-gray-300" id="banner-subtitle">Complexidade Média</p>
+        </div>
+
+        <!-- Tela de Fim de Jogo -->
+        <div id="end-screen" class="tactical-panel hidden text-center">
+            <h2 id="end-title" class="text-5xl font-bold mb-2 uppercase tracking-wide"></h2>
+            <p id="end-subtitle" class="text-lg text-gray-400 mb-6"></p>
+            
+            <div class="bg-black/50 p-6 border border-cyan-900/50 mb-8">
+                <p class="text-sm font-bold tracking-widest text-gray-400 mb-2">EFICIÊNCIA FINAL DA ANÁLISE</p>
+                <p id="final-score" class="text-6xl font-bold text-cyan-400 mb-2">0</p>
+                <p id="feedback-message" class="text-base text-gray-300"></p>
+            </div>
+
+            <h3 class="text-xl font-bold mb-4 text-left text-cyan-500">> REGISTRO DE ESTRATEGISTAS (TOP 5)</h3>
+            <div class="bg-black/80 border border-gray-800 mb-8">
+                <table class="ranking-table" id="ranking-body">
+                    <!-- Preenchido via JS -->
+                </table>
+            </div>
+
+            <button id="restart-btn" class="btn-tactical">>> REINICIAR SIMULAÇÃO</button>
+        </div>
+
+    </div>
+
+    <!-- Modal de Feedback (Pós-Questão) -->
+    <div id="feedback-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div id="modal-icon" class="text-6xl mb-4"></div>
+            <h3 id="modal-title" class="text-3xl font-bold mb-2 uppercase tracking-wide"></h3>
+            <p id="modal-points" class="text-xl font-bold mb-6"></p>
+            
+            <div class="bg-black/60 p-5 border border-gray-700 text-left mb-6">
+                <p class="text-sm font-bold text-cyan-500 mb-2">> RELATÓRIO TÁTICO:</p>
+                <p id="modal-explanation" class="text-gray-200 text-lg leading-relaxed"></p>
             </div>
             
-            <p class="text-slate-600 text-lg md:text-xl mb-8 md:mb-10 bg-white p-4 rounded-xl border-l-4 border-orange-500 shadow-sm">
-                A organização do espaço americano já era complexa. Clique nos cards abaixo para revelar como esses povos transformavam a paisagem! 👇
+            <p id="life-warning" class="text-bg-dark bg-red-500 font-bold p-2 rounded mb-5 hidden uppercase blink">
+                ALERTA: DEFESA COMPROMETIDA. ESCUDO PERDIDO.
             </p>
             
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                <!-- Card Asteca -->
-                <div class="group bg-white rounded-3xl shadow-lg border-2 border-transparent hover:border-orange-400 float-hover transition-all duration-300 cursor-pointer overflow-hidden flex flex-col" onclick="toggleDetails('detalhe-asteca', 'btn-asteca')">
-                    <div class="h-28 md:h-32 bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center relative shrink-0">
-                        <span class="text-6xl md:text-7xl absolute -bottom-4 md:-bottom-6 group-hover:scale-110 transition-transform">🦅</span>
-                    </div>
-                    <div class="p-6 md:p-8 pt-8 text-center flex-1 flex flex-col">
-                        <h4 class="text-xl md:text-2xl font-display font-bold text-slate-800 mb-2">Astecas</h4>
-                        <p class="text-slate-500 font-medium mb-4 text-sm md:text-base">Atual México</p>
-                        <button id="btn-asteca" class="mt-auto bg-slate-100 text-slate-700 hover:bg-orange-500 hover:text-white px-6 py-2 rounded-full font-bold transition-colors w-full text-sm md:text-base">Explorar</button>
-                        
-                        <div id="detalhe-asteca" class="hidden mt-6 text-left text-slate-600 bg-orange-50 p-4 rounded-xl border border-orange-100 pop-in text-sm md:text-base">
-                            A capital, <strong>Tenochtitlán</strong>, era uma metrópole impressionante! Eles alteraram a geografia local criando <em>chinampas</em> (jardins flutuantes artificiais) para plantar sobre as águas dos lagos.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card Maia -->
-                <div class="group bg-white rounded-3xl shadow-lg border-2 border-transparent hover:border-emerald-400 float-hover transition-all duration-300 cursor-pointer overflow-hidden flex flex-col" onclick="toggleDetails('detalhe-maia', 'btn-maia')">
-                    <div class="h-28 md:h-32 bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center relative shrink-0">
-                        <span class="text-6xl md:text-7xl absolute -bottom-4 md:-bottom-6 group-hover:scale-110 transition-transform">🏛️</span>
-                    </div>
-                    <div class="p-6 md:p-8 pt-8 text-center flex-1 flex flex-col">
-                        <h4 class="text-xl md:text-2xl font-display font-bold text-slate-800 mb-2">Maias</h4>
-                        <p class="text-slate-500 font-medium mb-4 text-sm md:text-base">América Central</p>
-                        <button id="btn-maia" class="mt-auto bg-slate-100 text-slate-700 hover:bg-emerald-500 hover:text-white px-6 py-2 rounded-full font-bold transition-colors w-full text-sm md:text-base">Explorar</button>
-                        
-                        <div id="detalhe-maia" class="hidden mt-6 text-left text-slate-600 bg-emerald-50 p-4 rounded-xl border border-emerald-100 pop-in text-sm md:text-base">
-                            Gênios da organização espacial! Ergueram pirâmides monumentais no meio de densas florestas tropicais, servindo como centros urbanos e observatórios astronômicos.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card Inca -->
-                <div class="group bg-white rounded-3xl shadow-lg border-2 border-transparent hover:border-indigo-400 float-hover transition-all duration-300 cursor-pointer overflow-hidden flex flex-col" onclick="toggleDetails('detalhe-inca', 'btn-inca')">
-                    <div class="h-28 md:h-32 bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center relative shrink-0">
-                        <span class="text-6xl md:text-7xl absolute -bottom-4 md:-bottom-6 group-hover:scale-110 transition-transform">⛰️</span>
-                    </div>
-                    <div class="p-6 md:p-8 pt-8 text-center flex-1 flex flex-col">
-                        <h4 class="text-xl md:text-2xl font-display font-bold text-slate-800 mb-2">Incas</h4>
-                        <p class="text-slate-500 font-medium mb-4 text-sm md:text-base">Cordilheira dos Andes</p>
-                        <button id="btn-inca" class="mt-auto bg-slate-100 text-slate-700 hover:bg-indigo-500 hover:text-white px-6 py-2 rounded-full font-bold transition-colors w-full text-sm md:text-base">Explorar</button>
-                        
-                        <div id="detalhe-inca" class="hidden mt-6 text-left text-slate-600 bg-indigo-50 p-4 rounded-xl border border-indigo-100 pop-in text-sm md:text-base">
-                            Dominaram a geografia extrema das montanhas! Construíram uma rede gigante de estradas e desenvolveram a agricultura em terraços (degraus nas encostas) para evitar a erosão.
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Curiosidade Box -->
-            <div class="mt-8 md:mt-10 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl p-1 shadow-lg transform -rotate-1 md:hover:rotate-0 transition-transform">
-                <div class="bg-white rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-center gap-4 md:gap-6">
-                    <div class="text-5xl md:text-6xl animate-bounce">🤔</div>
-                    <div class="text-center md:text-left">
-                        <h4 class="text-lg md:text-xl font-display font-bold text-slate-800 mb-2">Distribuição pelo Território</h4>
-                        <p class="text-slate-700 text-sm md:text-base">A ocupação do continente era vasta. Além dos impérios, povos como <strong>Inuítes, Iroqueses, Tupis, Guaranis e Araucanos</strong> adaptaram-se e modificaram biomas que iam do frio extremo do Ártico às densas florestas tropicais sul-americanas.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. Colonização -->
-        <section id="colonizacao" class="mb-24 md:mb-32 scroll-mt-32 md:scroll-mt-24 fade-in">
-            <div class="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
-                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-purple-600 flex items-center justify-center text-white text-xl md:text-2xl font-bold shadow-lg shadow-purple-600/40 shrink-0">2</div>
-                <h3 class="text-3xl md:text-4xl font-display font-bold text-slate-800">Território em Disputa</h3>
-            </div>
-            
-            <p class="text-slate-600 text-lg md:text-xl mb-8 md:mb-10">
-                Os europeus chegaram focados em remapear e explorar. O continente virou um "tabuleiro" geopolítico dividido entre potências, reorganizando o espaço e as relações econômicas.
-            </p>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
-                <!-- Exploração -->
-                <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-md relative overflow-hidden flex flex-col">
-                    <div class="absolute -right-6 md:-right-10 -top-6 md:-top-10 text-8xl md:text-9xl opacity-5">⛏️</div>
-                    <div class="inline-block self-start px-3 py-1.5 md:px-4 md:py-2 bg-rose-100 text-rose-700 font-bold rounded-full mb-4 md:mb-6 text-xs md:text-sm">Colônias de Exploração</div>
-                    <h4 class="text-xl md:text-2xl font-display font-bold text-slate-800 mb-2 md:mb-4">América Latina <br><span class="text-base md:text-lg text-slate-500 font-normal">(Espanha e Portugal)</span></h4>
-                    <p class="text-slate-600 mb-4 md:mb-6 text-sm md:text-base">Organização espacial voltada para o mercado externo: grandes latifúndios monocultores (ex: cana-de-açúcar) e áreas de mineração.</p>
-                    <div class="space-y-3 md:space-y-4 mt-auto">
-                        <div class="flex items-start gap-3">
-                            <span class="text-rose-500 mt-0.5 md:mt-1">💥</span>
-                            <p class="text-xs md:text-sm text-slate-700"><strong>Perda Territorial:</strong> Espanhóis dizimaram Incas e Astecas, expropriando suas terras e cidades.</p>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <span class="text-rose-500 mt-0.5 md:mt-1">⛓️</span>
-                            <p class="text-xs md:text-sm text-slate-700"><strong>Força de Trabalho:</strong> Substituição demográfica forçada, com a escravização indígena seguida pelo gigantesco tráfico africano.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Povoamento -->
-                <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-md relative overflow-hidden flex flex-col">
-                    <div class="absolute -right-6 md:-right-10 -top-6 md:-top-10 text-8xl md:text-9xl opacity-5">🏘️</div>
-                    <div class="inline-block self-start px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-700 font-bold rounded-full mb-4 md:mb-6 text-xs md:text-sm">Colônias de Povoamento</div>
-                    <h4 class="text-xl md:text-2xl font-display font-bold text-slate-800 mb-2 md:mb-4">América do Norte <br><span class="text-base md:text-lg text-slate-500 font-normal">(Inglaterra e França)</span></h4>
-                    <p class="text-slate-600 mb-4 md:mb-6 text-sm md:text-base">Em partes dos EUA e Canadá, focou-se em pequenas propriedades familiares e mercado interno, mas o avanço territorial foi letal.</p>
-                    
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 md:p-4 mt-auto">
-                        <h5 class="font-bold text-blue-900 flex items-center gap-2 mb-1.5 md:mb-2 text-sm md:text-base"><span class="text-lg md:text-xl">🐎</span> Marcha para o Oeste</h5>
-                        <p class="text-xs md:text-sm text-blue-800">A violenta expansão da fronteira dos EUA em direção ao Oceano Pacífico expulsou e massacrou povos originários, como os <strong>Sioux</strong>, em prol da apropriação de terras e recursos.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. Diáspora -->
-        <section id="diaspora" class="mb-24 md:mb-32 scroll-mt-32 md:scroll-mt-24 fade-in">
-            <div class="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
-                <div class="w-10 h-10 md:w-12 h-12 rounded-xl bg-pink-600 flex items-center justify-center text-white text-xl md:text-2xl font-bold shadow-lg shadow-pink-600/40 shrink-0">3</div>
-                <h3 class="text-3xl md:text-4xl font-display font-bold text-slate-800">A Diáspora Africana</h3>
-            </div>
-
-            <div class="bg-slate-900 text-white rounded-3xl p-6 md:p-12 shadow-2xl relative overflow-hidden">
-                <!-- Deco circles -->
-                <div class="absolute top-0 right-0 w-48 md:w-64 h-48 md:h-64 bg-pink-600 rounded-full mix-blend-screen filter blur-[80px] md:blur-[100px] opacity-40 md:opacity-50 pointer-events-none"></div>
-                
-                <div class="flex flex-col lg:flex-row gap-8 md:gap-12 items-center relative z-10">
-                    <div class="w-full lg:w-1/2 text-center md:text-left">
-                        <h4 class="text-lg md:text-xl text-pink-400 font-bold mb-2 uppercase tracking-wide">Uma Mudança Demográfica Global</h4>
-                        <div class="text-5xl md:text-8xl font-display font-extrabold text-white mb-2 md:mb-4 drop-shadow-lg leading-none">12 Milhões</div>
-                        <p class="text-base md:text-xl text-slate-300 font-medium mb-6 md:mb-8">
-                            Essa é a estimativa de pessoas deslocadas à força da África para o espaço geográfico americano (Séc. XVI ao XIX).
-                        </p>
-                        
-                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 md:p-6 border border-white/20 text-left">
-                            <h5 class="text-lg md:text-xl font-bold text-white mb-2 flex items-center gap-2"><span>🇧🇷</span> O Papel do Brasil</h5>
-                            <p class="text-slate-300 text-sm md:text-base">
-                                O Brasil foi o <span class="text-pink-400 font-bold">maior polo receptor mundial</span>. Mais da metade (cerca de <strong>6,6 milhões</strong>) desembarcaram aqui, principalmente em portos do Rio de Janeiro e Bahia, alterando para sempre a matriz populacional e cultural.
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <div class="w-full lg:w-1/2 bg-white/5 p-4 md:p-6 rounded-3xl border border-white/10 mt-6 lg:mt-0">
-                        <h5 class="text-center font-bold text-slate-200 mb-2 md:mb-4 text-sm md:text-base">Destino dos Escravizados na América</h5>
-                        <div class="chart-container" style="height: 250px;">
-                            <canvas id="diasporaChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="mt-6 md:mt-8 flex justify-center px-4">
-                <div class="bg-white p-4 md:px-8 md:py-4 rounded-2xl md:rounded-full shadow-md border border-slate-200 inline-flex flex-col md:flex-row items-center gap-3 md:gap-4 text-slate-700 text-center md:text-left text-sm md:text-base">
-                    <span class="text-2xl md:text-3xl shrink-0">🥁</span>
-                    <p>A reorganização territorial forçada gerou o <strong>Sincretismo</strong> (mistura de matrizes culturais africanas, nativas e europeias), moldando profundamente a cultura do nosso continente.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. Desigualdades -->
-        <section id="desigualdades" class="mb-24 md:mb-32 scroll-mt-32 md:scroll-mt-24 fade-in">
-            <div class="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
-                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white text-xl md:text-2xl font-bold shadow-lg shadow-teal-500/40 shrink-0">4</div>
-                <h3 class="text-3xl md:text-4xl font-display font-bold text-slate-800">Espaço de Desigualdade</h3>
-            </div>
-            
-            <p class="text-slate-600 text-lg md:text-xl mb-6">
-                A geografia estuda as formas espaciais e a sociedade que as produz. O passado colonial construiu uma estrutura social desigual, visível hoje no espaço urbano e no mercado de trabalho: o <strong class="text-teal-700">Racismo Estrutural</strong>.
-            </p>
-
-            <div class="bg-teal-50 border-l-8 border-teal-500 p-5 md:p-6 rounded-r-2xl mb-8 md:mb-12 shadow-sm text-slate-700 text-sm md:text-base">
-                <h4 class="font-display font-bold text-lg md:text-xl mb-2 text-teal-900">O Espaço Desmente a Meritocracia 🚫</h4>
-                <p>O acesso a terras, escolas e empregos de qualidade tem cor na América. A crença na "meritocracia" ignora séculos de exclusão espacial e econômica. Os gráficos do IBGE abaixo comprovam que a segregação histórica reflete-se na renda e no desemprego atuais.</p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
-                <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-200 shadow-xl md:hover:shadow-2xl transition-shadow">
-                    <h4 class="font-display font-bold text-slate-800 text-center mb-4 md:mb-6 text-sm md:text-base">Desemprego por Cor/Raça (%)</h4>
-                    <div class="chart-container">
-                        <canvas id="unemploymentChart"></canvas>
-                    </div>
-                </div>
-                
-                <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-200 shadow-xl md:hover:shadow-2xl transition-shadow">
-                    <h4 class="font-display font-bold text-slate-800 text-center mb-4 md:mb-6 text-sm md:text-base">Salário Médio por Cor/Raça (R$)</h4>
-                    <div class="chart-container">
-                        <canvas id="incomeChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            <p class="text-[10px] md:text-xs text-center text-slate-500 mt-4 uppercase tracking-widest font-bold">Fonte: IBGE (Dados Históricos e Projeções)</p>
-        </section>
-
-        <!-- 6. Resistência -->
-        <section id="resistencia" class="mb-24 md:mb-32 scroll-mt-32 md:scroll-mt-24 fade-in">
-            <div class="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
-                <div class="w-10 h-10 md:w-12 h-12 rounded-xl bg-yellow-500 flex items-center justify-center text-slate-900 text-xl md:text-2xl font-bold shadow-lg shadow-yellow-500/40 shrink-0">5</div>
-                <h3 class="text-3xl md:text-4xl font-display font-bold text-slate-800">Território & Resistência</h3>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-                <div class="group bg-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl float-hover transition-all duration-300">
-                    <div class="w-14 h-14 md:w-16 md:h-16 bg-white/10 rounded-full flex items-center justify-center text-3xl md:text-4xl mb-4 md:mb-6">✊🏿</div>
-                    <h4 class="text-xl md:text-2xl font-display font-bold mb-3 md:mb-4 text-yellow-400">Direito à Cidade e à Vida</h4>
-                    <p class="text-slate-300 leading-relaxed text-sm md:text-base">
-                        Ocupar as ruas é resistir. O movimento <strong>Black Lives Matter</strong> nos EUA e a <strong>Marcha das Mulheres Negras e Indígenas</strong> no Brasil reivindicam o direito de existir nos espaços urbanos sem sofrer violência do Estado e exigem políticas públicas.
-                    </p>
-                </div>
-
-                <div class="group bg-emerald-800 text-white p-6 md:p-8 rounded-3xl shadow-xl float-hover transition-all duration-300">
-                    <div class="w-14 h-14 md:w-16 md:h-16 bg-white/10 rounded-full flex items-center justify-center text-3xl md:text-4xl mb-4 md:mb-6">🗺️</div>
-                    <h4 class="text-xl md:text-2xl font-display font-bold mb-3 md:mb-4 text-emerald-300">Demarcação de Terras</h4>
-                    <p class="text-slate-300 leading-relaxed text-sm md:text-base">
-                        Geografia é território. A Constituição brasileira de 1988 garantiu a titulação das <strong>terras quilombolas e indígenas</strong>. Em países como Colômbia e Equador, leis de reconhecimento protegem territórios coletivos das populações tradicionais.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 7. QUIZ GAMIFICADO -->
-        <section id="quiz" class="mb-16 md:mb-24 scroll-mt-32 md:scroll-mt-24 fade-in relative mx-[-1rem] md:mx-0">
-            <!-- Skewed background container adjustment for mobile -->
-            <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 to-purple-800 md:rounded-[3rem] transform md:-skew-y-2 z-0 shadow-2xl"></div>
-            
-            <div class="relative z-10 p-6 md:p-12 text-white">
-                <div class="text-center mb-8 md:mb-12 mt-4 md:mt-0">
-                    <span class="text-5xl md:text-6xl inline-block mb-3 md:mb-4 pulse-slow">🎮</span>
-                    <h3 class="text-3xl md:text-5xl font-display font-extrabold text-white mb-3 md:mb-4 drop-shadow-md">Desafio Geográfico!</h3>
-                    <p class="text-lg md:text-xl text-indigo-100 font-medium">Teste seu conhecimento sobre o espaço americano.</p>
-                </div>
-
-                <div id="quiz-container" class="space-y-6 md:space-y-8 max-w-4xl mx-auto"></div>
-                
-                <div class="mt-8 md:mt-12 max-w-4xl mx-auto bg-white/10 backdrop-blur-lg p-6 md:p-8 rounded-3xl border border-white/20 text-center">
-                    <button id="submit-quiz" class="bg-gradient-to-r from-orange-400 to-pink-500 text-white px-8 md:px-10 py-4 rounded-full font-bold text-lg md:text-xl active:scale-95 md:hover:scale-105 transition-transform shadow-lg shadow-orange-500/50 w-full sm:w-auto">
-                        Verificar Minha Pontuação!
-                    </button>
-                    
-                    <div id="quiz-results" class="mt-8 hidden">
-                        <div class="text-5xl md:text-6xl mb-4" id="result-emoji">🏆</div>
-                        <h4 class="text-2xl md:text-3xl font-display font-bold mb-2">Você acertou <br class="block sm:hidden"><span id="score-text" class="text-yellow-400 text-5xl mx-2"></span> de 10!</h4>
-                        <p id="result-message" class="text-base md:text-lg text-indigo-100 font-medium mt-2"></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
+            <button id="next-question-btn" class="btn-tactical">>> CONFIRMAR LEITURA</button>
+        </div>
+    </div>
 
     <script>
-        // Toggle interaction for Pre-Columbian cards
-        function toggleDetails(detalheId, btnId) {
-            const el = document.getElementById(detalheId);
-            const btn = document.getElementById(btnId);
+        
+        // FASE 1: Nível Fácil - Alerta Verde (Conceitos Básicos e Diretos)
+        const phase1Questions = [
+            {
+                question: "Após qual grande evento histórico os EUA se firmaram como a principal potência do bloco capitalista?",
+                options: ["Guerra do Vietnã.", "Independência das Treze Colônias.", "Fim da Segunda Guerra Mundial.", "Revolução Industrial Francesa."],
+                answer: 2,
+                explanation: "Como seu território continental não foi destruído, a indústria dos EUA cresceu abastecendo a Europa na Segunda Guerra Mundial, garantindo enorme poder econômico."
+            },
+            {
+                question: "O que significa a Divisão Internacional do Trabalho (DIT)?",
+                options: ["O tratado militar que obriga a proteção mútua das nações americanas.", "A distribuição de funções onde cada país foca na produção de diferentes mercadorias.", "A regra da ONU que limita salários em países pobres.", "A aliança entre nações ricas para isolar economias subdesenvolvidas."],
+                answer: 1,
+                explanation: "A DIT é a forma como os países participam da economia global. Alguns vendem tecnologia (EUA), outros fornecem produtos primários e matérias-primas (América Latina)."
+            },
+            {
+                question: "Na DIT, a economia de muitos países da América Latina ainda depende fortemente da exportação de qual tipo de bem?",
+                options: ["Plataformas digitais e redes sociais.", "Produtos primários (soja, minérios, petróleo).", "Sistemas complexos de comunicação bélica.", "Máquinas pesadas de alta tecnologia."],
+                answer: 1,
+                explanation: "Historicamente, a América Latina participa da economia mundial vendendo recursos retirados da natureza, com pouco valor agregado industrialmente."
+            },
+            {
+                question: "Como o território dos EUA é organizado para otimizar sua produção agrícola de forma altamente moderna?",
+                options: ["Focando toda a produção no litoral leste.", "Em pequenas hortas de agricultura de subsistência apenas.", "Na eliminação total da pecuária no país.", "Através de cinturões agropecuários especializados (Belts)."],
+                answer: 3,
+                explanation: "O território é dividido em 'Belts' (cinturões do milho, trigo, etc.), que reúnem clima ideal, mão de obra qualificada e tecnologia para cada cultivo."
+            },
+            {
+                question: "O que foi o Plano Marshall financiado pelos EUA durante a Guerra Fria?",
+                options: ["A reconstrução militar da União Soviética.", "Um plano econômico para ajudar na reconstrução de países da Europa.", "Uma lei para frear a entrada de imigrantes latinos.", "Um projeto de mineração intensiva no continente africano."],
+                answer: 1,
+                explanation: "Ao emprestar recursos para os europeus se reconstruírem, os EUA garantiram nações aliadas e tentaram frear o avanço de regimes socialistas no continente."
+            },
+            {
+                question: "Na economia mundial, o que são as famosas 'commodities'?",
+                options: ["Produtos industrializados de grife americana.", "Produtos básicos negociados em bolsas de valores (soja, cobre, café).", "Satélites privados usados para internet rural.", "Softwares desenvolvidos apenas na Ásia."],
+                answer: 1,
+                explanation: "Commodities são mercadorias primárias de grande volume e preços definidos globalmente. A dependência excessiva delas deixa os países vulneráveis a crises de preços."
+            },
+            {
+                question: "O 'Corn Belt' e o 'Wheat Belt' nos Estados Unidos são faixas famosas pela gigantesca produção de quais itens?",
+                options: ["Laranja e maças.", "Algodão e fumo.", "Milho e Trigo.", "Gado de corte e laticínios."],
+                answer: 2,
+                explanation: "Eles representam respectivamente o 'Cinturão do Milho' e o 'Cinturão do Trigo', ocupando vastas áreas da planície central americana com alta tecnologia."
+            },
+            {
+                question: "A base das desigualdades na América Latina (como os grandes latifúndios) teve início em qual período histórico?",
+                options: ["No início da Guerra Fria (anos 1950).", "Com a chegada da internet (anos 2000).", "Durante o período da colonização europeia.", "Apenas após a independência política dos países."],
+                answer: 2,
+                explanation: "A colonização estabeleceu o sistema de grandes propriedades (monocultura) e escravidão. Após a independência, a concentração de terras continuou nas mãos de poucos (oligarquias)."
+            }
+        ];
+
+        
+        // FASE 2: Nível Médio - Alerta Amarelo (Relações Históricas e DIT)
+        const phase2Questions = [
+            {
+                question: "Com o fim da Guerra Fria e a expansão no Oriente Médio, qual foi um dos maiores interesses geopolíticos dos EUA?",
+                options: ["Garantir e controlar o acesso às fontes globais de petróleo.", "Encerrar todas as suas bases militares estrangeiras.", "Focar exclusivamente em agricultura no deserto.", "Tornar o Afeganistão uma colônia industrial da América."],
+                answer: 0,
+                explanation: "O petróleo é um recurso essencial para a economia. Controlar áreas estratégicas e rotas produtoras foi central para manter a hegemonia americana no mundo pós-Guerra Fria."
+            },
+            {
+                question: "Segundo o texto, o que ocorreu na política externa dos EUA após os ataques de 11 de Setembro de 2001?",
+                options: ["O fim da aliança militar Otan na Europa.", "O país intensificou intervenções e iniciou a 'Guerra ao Terror' (ex: invasão do Afeganistão).", "Os americanos adotaram total neutralidade diplomática.", "Houve o perdão de dívidas externas na América Latina."],
+                answer: 1,
+                explanation: "Justificando a defesa nacional, o governo americano interveio militarmente no Afeganistão e no Iraque para frear redes terroristas e assegurar sua supremacia."
+            },
+            {
+                question: "Qual problema atinge países latino-americanos que dependem da exportação de apenas um produto primário (como cobre ou gás)?",
+                options: ["Sua economia se torna independente das regras da ONU.", "Eles logo se industrializam em poucos anos e competem com os EUA.", "Ficam vulneráveis, pois se o preço do produto cair no mundo, o país sofre graves crises econômicas.", "Não há problema nenhum, a renda nacional sempre dobra a cada safra."],
+                answer: 2,
+                explanation: "Essa dependência (chamada modelo agroexportador) amarra a riqueza do país aos preços decididos no exterior. Qualquer queda nas bolsas afeta drasticamente a arrecadação."
+            },
+            {
+                question: "Como o Brasil, México e Argentina se diferenciam de países como a Bolívia e Venezuela na Divisão Internacional do Trabalho?",
+                options: ["São mais dependentes do petróleo bruto global do que do agro.", "Possuem uma economia mais diversificada com indústrias amplas, embora também exportem matérias-primas.", "Eles compram e vendem exclusividades militares sem investir em grãos.", "Não exportam nenhum tipo de mercadoria vinda do setor primário."],
+                answer: 1,
+                explanation: "Apesar de exportarem soja ou minério, esses países construíram parques industriais diversificados, o que os torna menos vulneráveis (menor dependência relativa) do que nações focadas apenas em extração."
+            },
+            {
+                question: "Durante a Guerra Fria (anos 1960 e 1970), qual foi o papel dos Estados Unidos perante a instabilidade na América do Sul?",
+                options: ["Distribuir terras igualitariamente para pacificar povos locais.", "Fazer acordos restritos e pacíficos para promover a tecnologia espacial.", "Eles apoiaram golpes militares justificando a intenção de barrar o avanço de movimentos de esquerda.", "Eles cortaram todo e qualquer laço comercial com as nações vizinhas do continente."],
+                answer: 2,
+                explanation: "Com a Revolução Cubana em mente, os americanos financiaram ou toleraram regimes ditatoriais na América do Sul para assegurar que a região não pendesse para o bloco soviético."
+            },
+            {
+                question: "Observando o comércio exterior brasileiro entre 2001 e 2020, que mudança fundamental abalou o poder dos EUA?",
+                options: ["O Brasil cortou todas as ligações e exportações de café ao continente.", "A China superou os Estados Unidos em 2008, tornando-se o principal comprador de mercadorias do Brasil.", "A União Europeia comprou todas as reservas estatais brasileiras.", "O Mercosul embargou comercialmente todos os navios dos EUA."],
+                answer: 1,
+                explanation: "O colossal e agressivo crescimento chinês deslocou os americanos da posição de primeiro parceiro comercial, mudando o foco da economia de exportação do Brasil."
+            },
+            {
+                question: "Nos Estados Unidos, por que o uso intenso de máquinas nos cinturões agropecuários acelerou o chamado 'êxodo rural'?",
+                options: ["Porque exigiu que cada operário produzisse do início ao fim usando mãos nuas.", "Porque os americanos preferem alimentos importados.", "Porque reduziu radicalmente os postos de trabalho manual, forçando as pessoas a irem para as cidades.", "Porque a poluição destruiu integralmente o ar respirável das roças."],
+                answer: 2,
+                explanation: "A mecanização altíssima garante lucros, mas substitui trabalhadores braçais e camponeses por máquinas (tratores e colheitadeiras controladas por GPS), migrando a população."
+            },
+            {
+                question: "No cenário cultural global, como se expressa parte da imensa força geopolítica invisível mantida pelos EUA?",
+                options: ["Pela proibição radical do uso da internet no Leste Europeu.", "Sua influência não existe mais, sendo reduzida à música regional do Texas.", "Através de rígidas multas cobradas de turistas latinos que falam espanhol.", "Pela exportação global e dominação de filmes (Hollywood), séries, músicas, redes sociais e marcas."],
+                answer: 3,
+                explanation: "O chamado 'Soft Power' exporta o modelo de vida americano e seus ideais pelo planeta, estabelecendo dominação não através das armas, mas por hábitos de consumo e referências culturais."
+            }
+        ];
+
+
+        // FASE 3: Nível Difícil - Alerta Vermelho (Impactos Geopolíticos, Agravantes e Século XXI)
+        const phase3Questions = [
+            {
+                question: "Em vez de produzir apenas para a venda de alimentos, para onde está sendo desviada parte massiva do plantio de milho americano moderno?",
+                options: ["Para alimentar exclusivamente rebanhos bovinos sediados em pastos canadenses.", "Para a produção intensiva de biocombustíveis (etanol), visando diminuir a dependência local do petróleo.", "Sendo despejado no mar com o intuito de manipular e quebrar a inflação europeia de cereais e grãos.", "Sendo trocado diretamente de forma igualitária por barris vindos do território da Venezuela e Irã."],
+                answer: 1,
+                explanation: "Os americanos destinam terras cultiváveis para fazer combustível verde, o que gera debates alarmantes sobre a pressão no preço final dos alimentos básicos e o risco da monocultura."
+            },
+            {
+                question: "O que a pandemia global e as crises do início do século XXI evidenciaram nas sociedades latino-americanas?",
+                options: ["Evidenciaram as precárias condições e a extrema, persistente e profunda desigualdade social instalada nesses países.", "A altíssima eficiência, harmonia cívica e equidade irrestrita das políticas públicas continentais.", "Que os processos neoliberais solucionaram definitivamente a pobreza nas metrópoles sul-americanas.", "O lucro colossal e repentino das classes empobrecidas devido à fuga em massa de investidores europeus ricos."],
+                answer: 0,
+                explanation: "A paralisação demonstrou duramente a sobrecarga dos hospitais, a crise de renda profunda e a vulnerabilidade estrutural das massas latino-americanas diante do avanço das desigualdades."
+            },
+            {
+                question: "Como o fato de exportar commodities agrícolas impacta na balança da DIT de países periféricos face às potências que exportam produtos manufaturados e de alta tecnologia?",
+                options: ["Sinaliza o nivelamento rápido das economias rurais perante as imensas forças tecnológicas industriais globais.", "Produz nações plenamente imunes a sanções ocidentais com total poderio político imbatível.", "Isola positivamente as repúblicas de origem latina de qualquer instabilidade bélica oriental e chinesa constante.", "Costuma reforçar a dependência estrutural, pois matérias-primas recebem um valor econômico (agregado) muito inferior às tecnologias industriais."],
+                answer: 3,
+                explanation: "Na DIT, as nações latinas frequentemente vendem minério barato e compram celulares importados muito caros, perdendo dinheiro nessa troca estrutural internacional e atrasando a independência."
+            },
+            {
+                question: "Historicamente, o Panamá tornou-se uma nação soberana ao se emancipar das terras da Colômbia. Qual interesse guiou o maciço apoio direto dos Estados Unidos a essa independência específica?",
+                options: ["Focar intensivamente a expansão de missões para educar comunidades isoladas carentes de instrução no caribe.", "Um profundo e vital interesse político estratégico focado na construção da rota e no controle logístico do Canal do Panamá.", "Promover um vasto e ambicioso programa de incentivos para garantir refúgios e doação solidária de terras florestais virgens.", "Implementar e assegurar estritamente um ambiente de isolamento militar de Cuba sob total neutralidade diplomática com a China."],
+                answer: 1,
+                explanation: "Ao apoiar e financiar o movimento panamenho, o governo americano assegurou as terras necessárias para a construção do canal marítimo que integra estrategicamente os oceanos e potencializa o comércio do globo."
+            },
+            {
+                question: "As décadas seguintes às independências da América Latina não garantiram prosperidade imediata a seu povo, mas sim um poder perpetuado fortemente em qual camada social restrita?",
+                options: ["Comitês internacionais liderados puramente pelas potências originárias da Inglaterra colonial.", "Pequenos sindicatos formados solidamente pelos povos indígenas de resistência da bacia continental andina e costeira.", "Lideranças focadas unicamente em operários fabris imigrantes que formaram agremiações na industrialização tardia e massiva.", "Oligarquias agrárias ricas formadas por donos de imensas faixas de terras (latifúndios) voltadas intrinsecamente ao mercado internacional de exportação."],
+                answer: 3,
+                explanation: "Em vez de partilhar a posse fundiária após a liberdade pátria, as aristocracias (elites focadas no campo exportador) simplesmente mantiveram a concentração de terras e riquezas em detrimento das comunidades originárias ou do povo camponês."
+            },
+            {
+                question: "A agricultura em vastas faixas (Belts) também impôs um efeito de padronização, no qual potentes laboratórios multinacionais estadunidenses forçaram o uso mundial de insumos como:",
+                options: ["Exclusivamente e obrigatoriamente técnicas indígenas artesanais e rotativas baseadas em conhecimentos incas.", "Sementes geneticamente modificadas atreladas duramente a pacotes compulsórios contendo agrotóxicos patenteados exclusivos.", "Implementos rudimentares baseados na intensa mão de obra animal visando erradicar de vez todo consumo fóssil na zona do campo agroindustrial.", "Lotes agrários reduzidos baseados integralmente em agroflorestas colaborativas focadas em nutrir zonas populacionais com comida sem taxas estatais."],
+                answer: 1,
+                explanation: "A alta modernização subordina lavouras regionais às imposições industriais estrangeiras e biotecnológicas (transgênicos e venenos atrelados), anulando o produtor rústico e padronizando lavouras."
+            },
+            {
+                question: "O cenário da década de 1990 propiciou a disseminação brutal do avanço neoliberal pelos ares da América Latina. Tal movimento pode ser fundamentalmente traduzido no cenário continental pela:",
+                options: ["Gênese e disseminação de Estados extremamente fortes com expropriação maciça em prol das comunidades sociais de base sem voz governamental.", "Redução radical do comércio fronteiriço pautado pelo completo trancamento dos investimentos globais sob total embargo estadunidense ditatorial.", "Pela extrema abertura aos capitais externos multinacionais acompanhada da maciça privatização das estatais, remoção de protecionismo aduaneiro e ampla transnacionalização da economia nacional.", "União restritamente unipolar de todas as riquezas focadas tão somente nos serviços internos isentos de ligação financeira e especulativa global norte-americana e europeia unidas."],
+                answer: 2,
+                explanation: "Os anos 90 trouxeram na bagagem a redução do Estado: governos eleitos privatizaram empresas públicas, abriram portos para bens asiáticos ou estadunidenses e reduziram impostos empresariais a fim de estabilizar de imediato a moeda endividada da nação."
+            },
+            {
+                question: "No mandato do executivo Donald Trump, uma tática hostil foi implementada perante o tabuleiro da política externa batizada duramente como a 'guerra comercial' voltada principalmente para tentar frear a marcha expansionista e hegemonia incômoda de qual país concorrente vital dos estadunidenses?",
+                options: ["Da Alemanha, por tentar barrar a venda automotiva pesada aos redutos ocidentais.", "Da federação da Rússia, punindo por seus pesados e sucessivos embargos cibernéticos em eleição americana base.", "Da potência emergente da China, através de sobretaxas visando atenuar o alto desnível na importação fabril dependente americana.", "Do núcleo do Brasil, por conta das disputas extensas perante patentes extrativistas ambientais da floresta equatorial amazônica internacional."],
+                answer: 2,
+                explanation: "Vendo na força brutal dos chineses o ocaso relativo do poder unipolar americano e a maciça dependência da importação dos itens do oriente, barreiras duras de tarifas alfandegárias tentaram estrangular e combater taticamente o domínio mercantil da China perante os EUA."
+            }
+        ];
+
+        
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 5;
+        let currentPhase = 1;
+        let timer;
+        let timeLeft = 0;
+        let isAnswering = false;
+        let currentCorrectOptionIndex = -1; 
+        let playerName = "DESCONHECIDO";
+        
+        const TOTAL_QUESTIONS = 24;
+        
+        // Tempos Dinâmicos: Fase 1(30s), Fase 2(30s), Fase 3(25s)
+        const TIME_PER_PHASE = {
+            1: 30,
+            2: 30,
+            3: 25
+        };
+
+        // Tabela de Pontos Táticos
+        const POINTS = { 1: 40, 2: 60, 3: 100 };
+
+        // DOM
+        const screens = {
+            start: document.getElementById('start-screen'),
+            game: document.getElementById('game-screen'),
+            end: document.getElementById('end-screen')
+        };
+        const domQuestionNum = document.getElementById('question-number');
+        const domScore = document.getElementById('score-display');
+        const domLives = document.getElementById('lives-display');
+        const domPhaseDisplay = document.getElementById('phase-display');
+        const domTimeBar = document.getElementById('time-bar');
+        const domQuestionText = document.getElementById('question-text');
+        const domOptionsContainer = document.getElementById('options-container');
+        const playerNameInput = document.getElementById('player-name');
+        
+        const phaseBanner = document.getElementById('phase-banner');
+        const bannerTitle = document.getElementById('banner-title');
+        const bannerSubtitle = document.getElementById('banner-subtitle');
+        const modal = document.getElementById('feedback-modal');
+
+        // Função de embaralhar (Fisher-Yates)
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function updateLivesDisplay() {
+            let shields = '';
+            for(let i=0; i<5; i++) { shields += i < lives ? '🛡️' : '⚠️'; }
+            domLives.textContent = shields;
+            if(lives <= 2) domLives.classList.add('text-red-500', 'blink');
+            else domLives.classList.remove('text-red-500', 'blink');
+        }
+
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            screens[screenName].classList.remove('hidden');
+        }
+
+
+        function startGame() {
+            // Verifica o nome inserido (Obrigatório)
+            const inputVal = playerNameInput.value.trim();
+            if(!inputVal) {
+                playerNameInput.classList.add('input-error');
+                playerNameInput.placeholder = "IDENTIFICAÇÃO OBRIGATÓRIA!";
+                return;
+            }
+            playerNameInput.classList.remove('input-error');
+            playerName = inputVal;
+
+            // Garantia da Aleatoriedade Intra-Fase:
+            // O shuffleArray atuará dentro de cada bloco de 8 questões.
+            const p1 = shuffleArray(phase1Questions);
+            const p2 = shuffleArray(phase2Questions);
+            const p3 = shuffleArray(phase3Questions);
+
+            currentQuestions = [...p1, ...p2, ...p3];
+            currentQuestionIndex = 0; 
+            score = 0; 
+            lives = 5; 
+            currentPhase = 1;
             
-            if(el.classList.contains('hidden')) {
-                el.classList.remove('hidden');
-                btn.textContent = 'Ocultar';
-                btn.classList.replace('bg-slate-100', 'bg-slate-800');
-                btn.classList.replace('text-slate-700', 'text-white');
+            domScore.textContent = score; 
+            updateLivesDisplay();
+            
+            switchScreen('game');
+            showPhaseTransition(1, "ALERTA VERDE", "Monitoramento Inicial (30s)");
+        }
+
+        function showPhaseTransition(phase, title, subtitle) {
+            currentPhase = phase;
+            let phaseClasses = ["text-cyan-400", "text-yellow-400", "text-red-500"];
+            let borderClasses = ["", "alert-yellow", "alert-red"];
+            
+            domPhaseDisplay.className = `text-xs font-bold tracking-widest mb-1 blink ${phaseClasses[phase-1]}`;
+            domPhaseDisplay.textContent = title;
+            
+            phaseBanner.className = `phase-banner show ${borderClasses[phase-1]}`;
+            bannerTitle.textContent = title;
+            bannerTitle.className = `text-5xl font-bold mb-3 uppercase ${phaseClasses[phase-1]}`;
+            bannerSubtitle.textContent = subtitle;
+            
+            setTimeout(() => { phaseBanner.classList.remove('show'); loadQuestion(); }, 2500);
+        }
+
+        function loadQuestion() {
+            if (lives <= 0) return endGame(false);
+            if (currentQuestionIndex >= TOTAL_QUESTIONS) return endGame(true);
+
+            // Mudanças de Fase
+            if (currentQuestionIndex === 8 && currentPhase === 1) return showPhaseTransition(2, "ALERTA AMARELO", "Tensão Moderada (30s)");
+            if (currentQuestionIndex === 16 && currentPhase === 2) return showPhaseTransition(3, "ALERTA VERMELHO", "Crise Tática Global (25s)");
+
+            isAnswering = false;
+            const q = currentQuestions[currentQuestionIndex];
+            
+            domQuestionNum.textContent = currentQuestionIndex + 1;
+            domQuestionText.textContent = `> ${q.question}`;
+            domOptionsContainer.innerHTML = '';
+            
+            // Embaralhamento das posições das alternativas
+            let shuffledIndices = shuffleArray([0, 1, 2, 3]);
+            currentCorrectOptionIndex = -1;
+            
+            shuffledIndices.forEach((originalIndex, displayIndex) => {
+                if (originalIndex === q.answer) currentCorrectOptionIndex = displayIndex;
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerHTML = `<div class="letter-box">${String.fromCharCode(65 + displayIndex)}</div> <span class="font-medium">${q.options[originalIndex]}</span>`;
+                btn.onclick = () => handleAnswer(displayIndex);
+                domOptionsContainer.appendChild(btn);
+            });
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = TIME_PER_PHASE[currentPhase];
+            updateTimeBar();
+            
+            timer = setInterval(() => {
+                timeLeft -= 0.1;
+                updateTimeBar();
+                if (timeLeft <= 0) { clearInterval(timer); handleAnswer(-1); }
+            }, 100);
+        }
+
+        function updateTimeBar() {
+            const maxTime = TIME_PER_PHASE[currentPhase];
+            const percentage = (timeLeft / maxTime) * 100;
+            domTimeBar.style.width = `${Math.max(0, percentage)}%`;
+            if (percentage < 25) domTimeBar.classList.add('danger');
+            else domTimeBar.classList.remove('danger');
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (isAnswering) return;
+            isAnswering = true; clearInterval(timer);
+
+            const q = currentQuestions[currentQuestionIndex];
+            const buttons = domOptionsContainer.querySelectorAll('button');
+            const isCorrect = selectedIndex === currentCorrectOptionIndex;
+            const isTimeout = selectedIndex === -1;
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true; btn.style.opacity = '0.5';
+                if (idx === currentCorrectOptionIndex) { btn.classList.add('correct'); btn.style.opacity = '1'; }
+                else if (idx === selectedIndex && !isCorrect) { btn.classList.add('incorrect'); btn.style.opacity = '1'; }
+            });
+
+            let pointsEarned = 0; let lostLife = false;
+            if (isCorrect) {
+                const maxTime = TIME_PER_PHASE[currentPhase];
+                const timeMultiplier = Math.max(0.3, timeLeft / maxTime);
+                pointsEarned = Math.round(POINTS[currentPhase] * timeMultiplier);
+                score += pointsEarned;
+            } else { lives--; lostLife = true; updateLivesDisplay(); }
+
+            domScore.textContent = score;
+            showFeedbackModal(isCorrect, isTimeout, pointsEarned, q.explanation, lostLife);
+        }
+
+        function showFeedbackModal(isCorrect, isTimeout, pointsEarned, explanation, lostLife) {
+            modal.classList.remove('hidden');
+            const lw = document.getElementById('life-warning');
+            lw.classList.add('hidden'); if(lostLife) lw.classList.remove('hidden');
+
+            const mIcon = document.getElementById('modal-icon');
+            const mTitle = document.getElementById('modal-title');
+            const mPts = document.getElementById('modal-points');
+            const mExp = document.getElementById('modal-explanation');
+
+            if (isTimeout) {
+                mIcon.textContent = "⏱️"; mTitle.textContent = "TEMPO ESGOTADO"; mTitle.className = "text-3xl font-bold mb-2 text-yellow-500 uppercase";
+                mPts.textContent = "FALHA DE LEITURA TÁTICA"; mPts.className = "text-xl font-bold mb-6 text-gray-500";
+            } else if (isCorrect) {
+                mIcon.textContent = "✔️"; mTitle.textContent = "INTELIGÊNCIA CONFIRMADA"; mTitle.className = "text-3xl font-bold mb-2 text-green-500 uppercase";
+                mPts.textContent = `+${pointsEarned} PONTOS ESTRATÉGICOS`; mPts.className = "text-xl font-bold mb-6 text-green-400";
             } else {
-                el.classList.add('hidden');
-                btn.textContent = 'Explorar';
-                btn.classList.replace('bg-slate-800', 'bg-slate-100');
-                btn.classList.replace('text-white', 'text-slate-700');
+                mIcon.textContent = "❌"; mTitle.textContent = "FALHA CRÍTICA"; mTitle.className = "text-3xl font-bold mb-2 text-red-500 uppercase";
+                mPts.textContent = "LEITURA EQUIVOCADA DO CINTURÃO"; mPts.className = "text-xl font-bold mb-6 text-red-500";
+            }
+            mExp.textContent = explanation;
+        }
+
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            modal.classList.add('hidden'); currentQuestionIndex++; loadQuestion();
+        });
+
+        function endGame(victory) {
+            switchScreen('end');
+            const titleEl = document.getElementById('end-title');
+            const subEl = document.getElementById('end-subtitle');
+            
+            document.getElementById('final-score').textContent = score;
+
+            if (victory) {
+                titleEl.textContent = "MISSÃO CUMPRIDA"; titleEl.className = "text-5xl font-bold mb-2 text-green-500";
+                subEl.textContent = `Mesa tática encerrada. Você guiou o comando pelas 24 fases, ${playerName}.`;
+                document.getElementById('feedback-message').textContent = "Excelente visão do tabuleiro global.";
+            } else {
+                titleEl.textContent = "SISTEMA COMPROMETIDO"; titleEl.className = "text-5xl font-bold mb-2 text-red-600 blink";
+                subEl.textContent = `A equipe foi descoberta e os escudos falharam na etapa ${currentQuestionIndex + 1}.`;
+                document.getElementById('feedback-message').textContent = "A Sala de Crise foi evacuada. Tente novamente.";
+            }
+            saveRanking(score);
+        }
+
+        function saveRanking(currentScore) {
+            let ranking = JSON.parse(localStorage.getItem('war_room_ranking_8ano_tatico')) || [];
+            if (currentScore > 0) {
+                ranking.push({ score: currentScore, date: new Date().toLocaleDateString('pt-BR', {day: '2-digit', month: 'short'}), name: playerName });
+            }
+            ranking.sort((a, b) => b.score - a.score);
+            ranking = ranking.slice(0, 5);
+            localStorage.setItem('war_room_ranking_8ano_tatico', JSON.stringify(ranking));
+            
+            const tbody = document.getElementById('ranking-body');
+            tbody.innerHTML = `<tr><th>RANK</th><th>ESTRATEGISTA</th><th>PERFORMANCE</th></tr>`;
+            
+            if (ranking.length === 0) {
+                tbody.innerHTML += `<tr><td colspan="3" class="text-gray-500 py-4 text-center">NENHUM COMANDANTE REGISTRADO</td></tr>`;
+            } else {
+                ranking.forEach((entry, index) => {
+                    let rc = index === 0 ? 'rank-1' : 'text-gray-300';
+                    tbody.innerHTML += `<tr class="${rc}"><td>0${index+1}</td><td>${entry.name}</td><td>${entry.score} pts</td></tr>`;
+                });
             }
         }
 
-        // Active state for navigation based on scroll
-        const sections = document.querySelectorAll('section');
-        const navLinks = document.querySelectorAll('.nav-link');
-
-        window.addEventListener('scroll', () => {
-            let current = '';
-            // Adjust offset depending on screen size (mobile header is shorter)
-            const offset = window.innerWidth < 768 ? 160 : 200; 
-            
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (pageYOffset >= (sectionTop - offset)) {
-                    current = section.getAttribute('id');
-                }
-            });
-
-            navLinks.forEach(link => {
-                link.classList.remove('active', 'bg-gradient-to-r', 'from-indigo-600', 'to-purple-600', 'text-white', 'shadow-lg');
-                link.classList.add('text-slate-300');
-                if (link.getAttribute('href').includes(current)) {
-                    link.classList.add('active');
-                    link.classList.remove('text-slate-300');
-                    
-                    // Center the active link in the mobile horizontal scroll area
-                    if (window.innerWidth < 768) {
-                        const navContainer = link.closest('ul');
-                        const linkLeft = link.offsetLeft;
-                        const linkWidth = link.offsetWidth;
-                        const containerWidth = navContainer.offsetWidth;
-                        navContainer.scrollLeft = linkLeft - (containerWidth / 2) + (linkWidth / 2);
-                    }
-                }
-            });
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            playerNameInput.value = ''; // Limpa para forçar o nome de novo se quiser
+            switchScreen('start');
         });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            
-            // --- QUIZ DATA & LOGIC (Geography Focused) ---
-            const questions = [
-                {
-                    q: "1. Sob a ótica da Geografia, antes da colonização a América era um território:",
-                    options: [
-                        "Intocado e vazio.",
-                        "Totalmente dominado pelo cultivo de soja.",
-                        "Complexo, com diversas culturas alterando e se adaptando às diferentes paisagens.",
-                        "Marcado apenas por sociedades de exploradores do litoral."
-                    ],
-                    answer: 2
-                },
-                {
-                    q: "2. Qual civilização transformou o espaço do atual México construindo Tenochtitlán e jardins flutuantes (chinampas)?",
-                    options: ["Incas", "Maias", "Astecas", "Iroqueses"],
-                    answer: 2
-                },
-                {
-                    q: "3. Os Incas adaptaram sua agricultura à difícil geografia de qual região?",
-                    options: [
-                        "Floresta Amazônica.",
-                        "Montanhas da Cordilheira dos Andes.",
-                        "Planícies centrais dos EUA.",
-                        "Deserto do Atacama exclusivo."
-                    ],
-                    answer: 1
-                },
-                {
-                    q: "4. A 'Colonização de Exploração' na América Latina reconfigurou o território principalmente para:",
-                    options: [
-                        "Criar grandes áreas de preservação ambiental.",
-                        "Extração de riquezas (mineração) e latifúndios monocultores para o mercado europeu.",
-                        "Desenvolver polos tecnológicos indígenas.",
-                        "Dividir terras em pequenas propriedades igualitárias."
-                    ],
-                    answer: 1
-                },
-                {
-                    q: "5. Geograficamente, o que significou a 'Marcha para o Oeste' nos EUA?",
-                    options: [
-                        "Uma caminhada pacífica para fundar cidades no litoral Atlântico.",
-                        "A expansão violenta da fronteira em direção ao Pacífico, expropriando terras nativas.",
-                        "A construção de um canal unindo os dois oceanos.",
-                        "O abandono do território americano pelos ingleses."
-                    ],
-                    answer: 1
-                },
-                {
-                    q: "6. A Diáspora Africana representou uma alteração demográfica profunda. Qual país americano foi o MAIOR receptor mundial?",
-                    options: ["Haiti", "Estados Unidos", "Brasil", "Cuba"],
-                    answer: 2
-                },
-                {
-                    q: "7. O que é o 'Sincretismo' gerado pela aproximação espacial de diferentes povos nas Américas?",
-                    options: [
-                        "A separação física de bairros entre diferentes etnias.",
-                        "A fusão e mistura cultural e religiosa (africana, nativa, europeia) como forma de sobrevivência.",
-                        "A erradicação total das culturas originárias.",
-                        "Um tipo de arquitetura apenas portuguesa."
-                    ],
-                    answer: 1
-                },
-                {
-                    q: "8. Como a Geografia entende o 'Racismo Estrutural' mostrado nos gráficos socioeconômicos?",
-                    options: [
-                        "Apenas como atitudes individuais de preconceito.",
-                        "Como resultado da segregação histórica que estruturou o espaço, limitando acesso à terra, renda e serviços para negros e indígenas.",
-                        "Como algo que não afeta o mercado de trabalho atual.",
-                        "Como prova de que a meritocracia sempre funcionou."
-                    ],
-                    answer: 1
-                },
-                {
-                    q: "9. O que movimentos como a Marcha das Mulheres Negras e o Black Lives Matter reivindicam?",
-                    options: [
-                        "O monopólio das terras agrícolas.",
-                        "A criação de novos países.",
-                        "Equidade social e o direito de existir com segurança nos espaços urbanos.",
-                        "O fim das fronteiras na América do Sul."
-                    ],
-                    answer: 2
-                },
-                {
-                    q: "10. Qual a importância das leis de titulação de terras para as 'Comunidades Quilombolas' e indígenas?",
-                    options: [
-                        "Servir para expansão do agronegócio.",
-                        "Garantir a proteção do seu território, cultura e reparação histórica de espaços apropriados no passado.",
-                        "Para facilitar o turismo predatório nessas áreas.",
-                        "Apenas para cumprir cotas internacionais de preservação de flora."
-                    ],
-                    answer: 1
-                }
-            ];
-
-            const quizContainer = document.getElementById('quiz-container');
-            if(quizContainer) {
-                questions.forEach((q, index) => {
-                    const questionDiv = document.createElement('div');
-                    questionDiv.className = 'bg-white/10 backdrop-blur-md p-5 md:p-8 rounded-3xl border border-white/20 shadow-xl';
-                    
-                    let optionsHtml = '';
-                    q.options.forEach((opt, optIndex) => {
-                        optionsHtml += `
-                            <label class="flex items-start md:items-center space-x-3 md:space-x-4 mt-3 md:mt-4 cursor-pointer p-3 md:p-4 rounded-xl transition-all duration-200 border-2 border-white/10 bg-white/5 hover:bg-white/20 w-full group">
-                                <div class="relative flex items-center justify-center w-5 h-5 md:w-6 md:h-6 shrink-0 mt-0.5 md:mt-0">
-                                    <input type="radio" name="q${index}" value="${optIndex}" class="peer appearance-none w-5 h-5 md:w-6 md:h-6 border-2 border-indigo-300 rounded-full checked:bg-orange-400 checked:border-orange-400 transition-all cursor-pointer">
-                                    <div class="absolute w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
-                                </div>
-                                <span class="text-white text-sm md:text-lg font-medium group-hover:text-orange-200 transition-colors leading-snug">${opt}</span>
-                                <span class="feedback-icon ml-auto text-xl md:text-2xl opacity-0 transition-opacity shrink-0 hidden sm:inline-block"></span>
-                            </label>
-                        `;
-                    });
-
-                    questionDiv.innerHTML = `
-                        <h4 class="font-display font-bold text-white mb-4 md:mb-6 text-lg md:text-2xl leading-snug">${q.q}</h4>
-                        <div class="space-y-2 md:space-y-3 options-container flex flex-col" id="opts-${index}">
-                            ${optionsHtml}
-                        </div>
-                    `;
-                    quizContainer.appendChild(questionDiv);
-                });
-
-                document.getElementById('submit-quiz').addEventListener('click', () => {
-                    let score = 0;
-                    questions.forEach((q, index) => {
-                        const selected = document.querySelector(`input[name="q${index}"]:checked`);
-                        const optsContainer = document.getElementById(`opts-${index}`);
-                        const labels = optsContainer.querySelectorAll('label');
-                        
-                        // Reset all
-                        labels.forEach(l => {
-                            l.classList.remove('bg-emerald-500/30', 'border-emerald-400', 'bg-rose-500/30', 'border-rose-400', 'opacity-50');
-                            const icon = l.querySelector('.feedback-icon');
-                            icon.innerHTML = '';
-                            icon.classList.remove('opacity-100');
-                            icon.classList.remove('hidden'); // Ensure visible on check
-                        });
-
-                        if (selected) {
-                            const val = parseInt(selected.value);
-                            if (val === q.answer) {
-                                score++;
-                                labels[val].classList.add('bg-emerald-500/30', 'border-emerald-400');
-                                labels[val].querySelector('.feedback-icon').innerHTML = '✅';
-                                labels[val].querySelector('.feedback-icon').classList.add('opacity-100', 'pop-in');
-                            } else {
-                                labels[val].classList.add('bg-rose-500/30', 'border-rose-400');
-                                labels[val].querySelector('.feedback-icon').innerHTML = '❌';
-                                labels[val].querySelector('.feedback-icon').classList.add('opacity-100', 'pop-in');
-                                
-                                labels[q.answer].classList.add('bg-emerald-500/30', 'border-emerald-400');
-                                labels[q.answer].querySelector('.feedback-icon').innerHTML = '✅';
-                                labels[q.answer].querySelector('.feedback-icon').classList.add('opacity-100');
-                            }
-                            // Fade out unselected
-                            labels.forEach((l, i) => {
-                                if(i !== val && i !== q.answer) l.classList.add('opacity-50');
-                            });
-                        } else {
-                            labels[q.answer].classList.add('bg-emerald-500/30', 'border-emerald-400');
-                            labels[q.answer].querySelector('.feedback-icon').innerHTML = '👈';
-                            labels[q.answer].querySelector('.feedback-icon').classList.add('opacity-100');
-                        }
-                    });
-
-                    // Update Result Board
-                    const resultDiv = document.getElementById('quiz-results');
-                    document.getElementById('score-text').innerText = score;
-                    
-                    let msg = "";
-                    let emoji = "";
-                    if(score === 10) { msg = "Incrível! Mestre da Geografia das Américas! 🌍"; emoji = "👑"; }
-                    else if(score >= 7) { msg = "Muito bem! Você prestou muita atenção no espaço geográfico! 🚀"; emoji = "🌟"; }
-                    else if(score >= 4) { msg = "Boa tentativa! Que tal reler como a geografia mudou com a colonização? 📚"; emoji = "👍"; }
-                    else { msg = "Eita! A bússola quebrou. Volte aos mapas e explore novamente! 🧭"; emoji = "😅"; }
-                    
-                    document.getElementById('result-message').innerText = msg;
-                    document.getElementById('result-emoji').innerText = emoji;
-                    
-                    resultDiv.classList.remove('hidden');
-                    resultDiv.classList.add('pop-in');
-                    
-                    // Scroll to results
-                    setTimeout(() => {
-                        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }, 100);
-                    
-                    document.getElementById('submit-quiz').classList.add('animate-pulse');
-                    setTimeout(() => { document.getElementById('submit-quiz').classList.remove('animate-pulse'); }, 1000);
-                });
+        
+        // Permite dar Enter no input para jogar
+        playerNameInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById('start-btn').click();
             }
-            
-            // --- CHARTS CONFIGURATION ---
-            Chart.defaults.color = '#64748b';
-            Chart.defaults.font.family = 'Nunito';
-            // Adjust chart fonts for mobile
-            const isMobile = window.innerWidth < 768;
-            const chartFontSize = isMobile ? 10 : 14;
-            const tooltipFontSize = isMobile ? 12 : 14;
-            
-            // 1. Diaspora Doughnut
-            const ctxDiaspora = document.getElementById('diasporaChart').getContext('2d');
-            new Chart(ctxDiaspora, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Brasil', 'Caribe', 'EUA', 'Outros'],
-                    datasets: [{
-                        data: [55, 35, 5, 5],
-                        backgroundColor: ['#ec4899', '#8b5cf6', '#3b82f6', '#f43f5e'],
-                        borderColor: '#0f172a',
-                        borderWidth: isMobile ? 2 : 4,
-                        hoverOffset: isMobile ? 5 : 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: chartFontSize, weight: 'bold' }, padding: isMobile ? 10 : 20 } },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                            titleFont: { size: tooltipFontSize + 2 },
-                            bodyFont: { size: tooltipFontSize },
-                            padding: isMobile ? 8 : 12,
-                            callbacks: { label: function(c) { return ' ' + c.label + ': ~' + c.raw + '% do total'; } }
-                        }
-                    },
-                    cutout: '65%'
-                }
-            });
-
-            const labelsYears = ['2012', '2014', '2016', '2018', '2020', '2021'];
-            
-            // 2. Unemployment Line Chart
-            const ctxUnemp = document.getElementById('unemploymentChart').getContext('2d');
-            new Chart(ctxUnemp, {
-                type: 'line',
-                data: {
-                    labels: labelsYears,
-                    datasets: [
-                        { label: 'Branca', data: [6, 5.5, 9.5, 10, 11, 11.5], borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', tension: 0.4, borderWidth: 3, pointRadius: isMobile ? 2 : 4 },
-                        { label: 'Parda', data: [8.5, 10, 14, 14.5, 15.5, 16.5], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.4, borderWidth: 3, pointRadius: isMobile ? 2 : 4 },
-                        { label: 'Preta', data: [9, 10.5, 14.5, 15, 17.5, 16.5], borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.4, borderWidth: 3, pointRadius: isMobile ? 2 : 4 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'bottom', labels: { font: { weight: 'bold', size: chartFontSize }, boxWidth: 12 } } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: chartFontSize } } },
-                        y: { title: { display: true, text: 'Taxa (%)', font: { weight: 'bold', size: chartFontSize} }, min: 0, grid: { borderDash: [5, 5] }, ticks: { font: { size: chartFontSize } } }
-                    }
-                }
-            });
-
-            // 3. Income Line Chart
-            const ctxInc = document.getElementById('incomeChart').getContext('2d');
-            new Chart(ctxInc, {
-                type: 'line',
-                data: {
-                    labels: labelsYears,
-                    datasets: [
-                        { label: 'Branca', data: [3000, 3100, 3150, 3200, 3100, 3000], borderColor: '#8b5cf6', backgroundColor: '#8b5cf6', tension: 0.4, borderWidth: 3, pointRadius: isMobile ? 2 : 4 },
-                        { label: 'Parda', data: [1700, 1800, 1850, 1800, 1850, 1750], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.4, borderWidth: 3, pointRadius: isMobile ? 2 : 4 },
-                        { label: 'Preta', data: [1750, 1850, 1800, 1750, 1800, 1700], borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.4, borderWidth: 3, pointRadius: isMobile ? 2 : 4 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'bottom', labels: { font: { weight: 'bold', size: chartFontSize }, boxWidth: 12 } } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: chartFontSize } } },
-                        y: { title: { display: true, text: 'Reais (R$)', font: { weight: 'bold', size: chartFontSize} }, min: 0, grid: { borderDash: [5, 5] }, ticks: { font: { size: chartFontSize } } }
-                    }
-                }
-            });
         });
     </script>
 </body>
